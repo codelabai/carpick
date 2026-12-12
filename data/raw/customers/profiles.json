@@ -1,0 +1,77 @@
+{
+  "C101": {
+    "name": "문가온",
+    "username": "gaon",
+    "age": 27,
+    "age_band": "20대",
+    "driving_years": 2,
+    "driving_band": "3년 미만",
+    "credit_band": "4~6등급",
+    "budget": 1200,
+    "monthly_km": 1200,
+    "family": 1,
+    "home_charger": false,
+    "region": "수원",
+    "channel": "앱 푸시",
+    "phone": "010-4821-7730",
+    "email": "gaon.moon@example.com",
+    "down_payment": 200,
+    "term": 48,
+    "purpose": "첫 차 · 출퇴근(왕복 40km)",
+    "wishlist": [
+      "CP-1012",
+      "CP-1005",
+      "CP-1016"
+    ]
+  },
+  "C102": {
+    "name": "배하람",
+    "username": "haram",
+    "age": 38,
+    "age_band": "30대",
+    "driving_years": 15,
+    "driving_band": "10년 이상",
+    "credit_band": "1~3등급",
+    "budget": 2800,
+    "monthly_km": 1800,
+    "family": 4,
+    "home_charger": false,
+    "region": "용인",
+    "channel": "카카오 알림톡",
+    "phone": "010-3307-1942",
+    "email": "haram.bae@example.com",
+    "down_payment": 800,
+    "term": 36,
+    "purpose": "가족 4명 · 주말 장거리",
+    "wishlist": [
+      "CP-1013",
+      "CP-1010",
+      "CP-1019"
+    ]
+  },
+  "C103": {
+    "name": "차은결",
+    "username": "eungyeol",
+    "age": 44,
+    "age_band": "40대",
+    "driving_years": 20,
+    "driving_band": "10년 이상",
+    "credit_band": "1~3등급",
+    "budget": 3800,
+    "monthly_km": 1500,
+    "family": 2,
+    "home_charger": true,
+    "region": "성남",
+    "channel": "이메일",
+    "phone": "010-9054-2268",
+    "email": "eungyeol.cha@example.com",
+    "down_payment": 1500,
+    "term": 36,
+    "purpose": "전기차 전환 · 아파트 완속 충전기 있음",
+    "wishlist": [
+      "CP-1007",
+      "CP-1011",
+      "CP-1017"
+    ]
+  }
+}

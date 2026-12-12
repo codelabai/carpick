@@ -1,0 +1,43 @@
+{
+  "nuricapital-2027": {
+    "partner_id": "nuricapital",
+    "partner": "누리캐피탈",
+    "public_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE6G+cZw9VNq7/m5Wnms2BOx7tXDtI\nTYWsWhbv2dAV/T4AINvmT+NPxJtalypqUJFiwVYmwJH5LFujP+w6A5Bs3A==\n-----END PUBLIC KEY-----\n",
+    "onboarded": "2027-04-11",
+    "contract": "NC-CAPICK-2027-03",
+    "allowed_skills": [
+      "loan_quote"
+    ],
+    "purpose": "할부 견적",
+    "data_shared": "차량 판매가·선수금·할부 기간·신용등급 구간(이름·연락처·주민번호 제외)",
+    "fields": [
+      "credit_band",
+      "down_payment_manwon",
+      "price_manwon",
+      "term_months"
+    ],
+    "consent": "loan",
+    "url_env": "CAPITAL_URL"
+  },
+  "daoninsurance-2027": {
+    "partner_id": "daoninsurance",
+    "partner": "다온손해보험",
+    "public_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEI37pIlvn3IuB4y8QiD8WGR5Cqazt\nJ+Z1WqUeDhIVRTowh/9JpuuNFl/zXItd4Uw/pXtcDGfYeFuNwbsaVKMBYQ==\n-----END PUBLIC KEY-----\n",
+    "onboarded": "2027-04-25",
+    "contract": "DI-CAPICK-2027-01",
+    "allowed_skills": [
+      "insurance_quote"
+    ],
+    "purpose": "보험료 견적",
+    "data_shared": "차종·차급·연식·운전자 연령대·운전 경력 구간(이름·연락처·사고 이력 제외)",
+    "fields": [
+      "age_band",
+      "driving_band",
+      "model",
+      "segment",
+      "year"
+    ],
+    "consent": "insurance",
+    "url_env": "INSURANCE_URL"
+  }
+}

@@ -1,0 +1,22 @@
+{
+ "format": "mock-scan-v1",
+ "vehicle": "CP-1016",
+ "inspected_at": "2027-06-11",
+ "pages": [
+  {
+   "number": 1,
+   "heading": "기본 정보",
+   "image_b64": "wQAAAOyEseuKpcK37IOB7YOc7KCQ6rKA6riw66Gd67aAIENQLTEwMTYg7IOI7IaUIOudvOyYqCAyMDIy64WE7IudLiDsoJDqsoDsnbwgMjAyNy0wNi0xMS4g7KO87ZaJ6rGw66asIDMxLDIwMGttKOqzhOq4sO2MkCDtkZzsi5wp7J2066mwIOyjvO2WieqxsOumrCDsg4Htg5zripQg7KCV7IOB7J2064ukLiDsuajsiJgg7Z2U7KCB7J2AIOyXhuuLpC7shLHriqXCt+yDge2DnOygkOqygOq4sOuhneu2gCBDUC0xMDE2IOyDiOyGlCDrnbzsmKggMjAyMuuFhOyLnS4g7KCQ6rKA7J28IDIwMjctMDYtMTEuIOyjvO2WieqxsOumrCAzMSwyMDBrbSjqs4TquLDtjJAg7ZGc7IucKeydtOupsCDso7ztlonqsbDrpqwg7IOB7YOc64qUIOygleyDgeydtOuLpC4g7Lmo7IiYIO2dlOyggeydgCDsl4bri6Qu"
+  },
+  {
+   "number": 2,
+   "heading": "외판·골격",
+   "image_b64": "fwAAAENQLTEwMTYg6rWQ7ZmYKFgpOiDsl4bsnYwuIO2MkOq4iMK37Jqp7KCRKFcpOiDsl4bsnYwuIOqzqOqyqSDshpDsg4HsnYAg7JeG64ukLiBDUC0xMDE2IOyCrOqzoCDsnbTroKUg7YyQ7KCV7J2AIOustOyCrOqzoOydtOuLpC5DUC0xMDE2IOq1kO2ZmChYKTog7JeG7J2MLiDtjJDquIjCt+yaqeygkShXKTog7JeG7J2MLiDqs6jqsqkg7IaQ7IOB7J2AIOyXhuuLpC4gQ1AtMTAxNiDsgqzqs6Ag7J2066ClIO2MkOygleydgCDrrLTsgqzqs6DsnbTri6Qu"
+  },
+  {
+   "number": 3,
+   "heading": "주요 장치·특기사항",
+   "image_b64": "OAAAAENQLTEwMTYg7Iuk64K0IOyLnO2KuCDroIjsnbzsl5Ag6rK966+47ZWcIOuFueydtCDsnojri6QuQ1AtMTAxNiDsi6TrgrQg7Iuc7Yq4IOugiOydvOyXkCDqsr3rr7jtlZwg64W57J20IOyeiOuLpC4="
+  }
+ ]
+}

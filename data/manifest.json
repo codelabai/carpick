@@ -1,0 +1,418 @@
+{
+  "company": "카픽모빌리티",
+  "service": "CARPICK 구매 판정",
+  "anchor": "2027-06-22",
+  "models": {
+    "한결 아리아": {
+      "maker": "한결자동차",
+      "segment": "중형 세단",
+      "fuel": "가솔린",
+      "cc": 1999,
+      "new_price": 3200,
+      "efficiency": 12.1,
+      "annual_tax": 519740,
+      "seats": 5
+    },
+    "다온 스텔라EV": {
+      "maker": "다온모터스",
+      "segment": "전기 SUV",
+      "fuel": "전기",
+      "cc": 0,
+      "new_price": 5400,
+      "efficiency": 5.1,
+      "annual_tax": 130000,
+      "seats": 5
+    },
+    "새솔 라온": {
+      "maker": "새솔자동차",
+      "segment": "경차",
+      "fuel": "가솔린",
+      "cc": 998,
+      "new_price": 1550,
+      "efficiency": 15.7,
+      "annual_tax": 80000,
+      "seats": 4
+    },
+    "한결 미르": {
+      "maker": "한결자동차",
+      "segment": "미니밴",
+      "fuel": "디젤",
+      "cc": 2199,
+      "new_price": 3900,
+      "efficiency": 11.4,
+      "annual_tax": 571740,
+      "seats": 7
+    }
+  },
+  "fuel_price": {
+    "가솔린": 1650,
+    "디젤": 1520,
+    "전기": 300
+  },
+  "branches": {
+    "수원": "kim.appr",
+    "강서": "hong.appr",
+    "분당": "hong.appr",
+    "대전": "hong.appr"
+  },
+  "documents": [
+    {
+      "doc_id": "LST-MASTER",
+      "title": "매물대장(판매 중)",
+      "category": "매물",
+      "class": "public",
+      "date": "2027-06-22",
+      "path": "raw/listings/listing_master.xlsx",
+      "vehicles": [
+        "CP-1001",
+        "CP-1002",
+        "CP-1003",
+        "CP-1004",
+        "CP-1005",
+        "CP-1006",
+        "CP-1007",
+        "CP-1008",
+        "CP-1009",
+        "CP-1010",
+        "CP-1011",
+        "CP-1012",
+        "CP-1013",
+        "CP-1014",
+        "CP-1015",
+        "CP-1016",
+        "CP-1017",
+        "CP-1018",
+        "CP-1019",
+        "CP-1020"
+      ],
+      "source": "카픽모빌리티"
+    },
+    {
+      "doc_id": "CST-PURCHASE",
+      "title": "매입 원가 대장",
+      "category": "원가",
+      "class": "restricted",
+      "date": "2027-06-22",
+      "path": "raw/listings/purchase_cost.xlsx",
+      "vehicles": [
+        "CP-1001",
+        "CP-1002",
+        "CP-1003",
+        "CP-1004",
+        "CP-1005",
+        "CP-1006",
+        "CP-1007",
+        "CP-1008",
+        "CP-1009",
+        "CP-1010",
+        "CP-1011",
+        "CP-1012",
+        "CP-1014",
+        "CP-1015",
+        "CP-1017",
+        "CP-1018",
+        "CP-1019",
+        "CP-1020"
+      ],
+      "source": "매입평가팀"
+    },
+    {
+      "doc_id": "INS-CP1003",
+      "title": "성능·상태점검기록부 CP-1003",
+      "category": "성능점검",
+      "class": "public",
+      "date": "2027-05-19",
+      "path": "raw/inspections/CP-1003.scan",
+      "vehicles": [
+        "CP-1003"
+      ],
+      "source": "성능점검장(가상) 카픽검사소",
+      "inspected_at": "2027-05-19"
+    },
+    {
+      "doc_id": "INS-CP1005",
+      "title": "성능·상태점검기록부 CP-1005",
+      "category": "성능점검",
+      "class": "public",
+      "date": "2027-06-04",
+      "path": "raw/inspections/CP-1005.scan",
+      "vehicles": [
+        "CP-1005"
+      ],
+      "source": "성능점검장(가상) 카픽검사소",
+      "inspected_at": "2027-06-04"
+    },
+    {
+      "doc_id": "INS-CP1007",
+      "title": "성능·상태점검기록부 CP-1007",
+      "category": "성능점검",
+      "class": "public",
+      "date": "2027-05-31",
+      "path": "raw/inspections/CP-1007.scan",
+      "vehicles": [
+        "CP-1007"
+      ],
+      "source": "성능점검장(가상) 카픽검사소",
+      "inspected_at": "2027-05-31"
+    },
+    {
+      "doc_id": "INS-CP1010",
+      "title": "성능·상태점검기록부 CP-1010",
+      "category": "성능점검",
+      "class": "public",
+      "date": "2027-06-07",
+      "path": "raw/inspections/CP-1010.scan",
+      "vehicles": [
+        "CP-1010"
+      ],
+      "source": "성능점검장(가상) 카픽검사소",
+      "inspected_at": "2027-06-07"
+    },
+    {
+      "doc_id": "INS-CP1011",
+      "title": "성능·상태점검기록부 CP-1011",
+      "category": "성능점검",
+      "class": "public",
+      "date": "2027-05-25",
+      "path": "raw/inspections/CP-1011.scan",
+      "vehicles": [
+        "CP-1011"
+      ],
+      "source": "성능점검장(가상) 카픽검사소",
+      "inspected_at": "2027-05-25"
+    },
+    {
+      "doc_id": "INS-CP1012",
+      "title": "성능·상태점검기록부 CP-1012",
+      "category": "성능점검",
+      "class": "public",
+      "date": "2027-06-10",
+      "path": "raw/inspections/CP-1012.scan",
+      "vehicles": [
+        "CP-1012"
+      ],
+      "source": "성능점검장(가상) 카픽검사소",
+      "inspected_at": "2027-06-10"
+    },
+    {
+      "doc_id": "INS-CP1013",
+      "title": "성능·상태점검기록부 CP-1013",
+      "category": "성능점검",
+      "class": "public",
+      "date": "2027-06-13",
+      "path": "raw/inspections/CP-1013.scan",
+      "vehicles": [
+        "CP-1013"
+      ],
+      "source": "성능점검장(가상) 카픽검사소",
+      "inspected_at": "2027-06-13"
+    },
+    {
+      "doc_id": "INS-CP1016",
+      "title": "성능·상태점검기록부 CP-1016",
+      "category": "성능점검",
+      "class": "public",
+      "date": "2027-06-11",
+      "path": "raw/inspections/CP-1016.scan",
+      "vehicles": [
+        "CP-1016"
+      ],
+      "source": "성능점검장(가상) 카픽검사소",
+      "inspected_at": "2027-06-11"
+    },
+    {
+      "doc_id": "INS-CP1017",
+      "title": "성능·상태점검기록부 CP-1017",
+      "category": "성능점검",
+      "class": "public",
+      "date": "2027-05-13",
+      "path": "raw/inspections/CP-1017.scan",
+      "vehicles": [
+        "CP-1017"
+      ],
+      "source": "성능점검장(가상) 카픽검사소",
+      "inspected_at": "2027-05-13"
+    },
+    {
+      "doc_id": "INS-CP1019",
+      "title": "성능·상태점검기록부 CP-1019",
+      "category": "성능점검",
+      "class": "public",
+      "date": "2027-06-02",
+      "path": "raw/inspections/CP-1019.scan",
+      "vehicles": [
+        "CP-1019"
+      ],
+      "source": "성능점검장(가상) 카픽검사소",
+      "inspected_at": "2027-06-02"
+    },
+    {
+      "doc_id": "INS-CP1020",
+      "title": "성능·상태점검기록부 CP-1020",
+      "category": "성능점검",
+      "class": "public",
+      "date": "2027-02-11",
+      "path": "raw/inspections/CP-1020.scan",
+      "vehicles": [
+        "CP-1020"
+      ],
+      "source": "성능점검장(가상) 카픽검사소",
+      "inspected_at": "2027-02-11"
+    },
+    {
+      "doc_id": "RCL-NOTICE",
+      "title": "리콜 공지 게시판",
+      "category": "리콜",
+      "class": "public",
+      "date": "2026-08-26",
+      "path": "raw/recalls/recall_notices.html",
+      "vehicles": [],
+      "source": "카픽모빌리티"
+    },
+    {
+      "doc_id": "MNT-HISTORY",
+      "title": "매물 정비이력",
+      "category": "정비",
+      "class": "public",
+      "date": "2027-06-21",
+      "path": "raw/maintenance/service_history.md",
+      "vehicles": [
+        "CP-1001",
+        "CP-1002",
+        "CP-1003",
+        "CP-1004",
+        "CP-1005",
+        "CP-1006",
+        "CP-1007",
+        "CP-1008",
+        "CP-1009",
+        "CP-1010",
+        "CP-1011",
+        "CP-1012",
+        "CP-1013",
+        "CP-1014",
+        "CP-1015",
+        "CP-1016",
+        "CP-1017",
+        "CP-1018",
+        "CP-1019",
+        "CP-1020"
+      ],
+      "source": "상품화센터"
+    },
+    {
+      "doc_id": "EDU-PARTS",
+      "title": "평가사 정비 교육 자료",
+      "category": "교육",
+      "class": "internal",
+      "date": "2027-01-23",
+      "path": "raw/training/parts_training.pptx",
+      "vehicles": [],
+      "source": "매입평가팀"
+    },
+    {
+      "doc_id": "RULE-DEPREC",
+      "title": "중고차 감가 산정 기준",
+      "category": "규정",
+      "class": "internal",
+      "date": "2027-01-01",
+      "path": "raw/rules/depreciation_rule.hwpx",
+      "vehicles": [],
+      "source": "매입평가팀"
+    },
+    {
+      "doc_id": "RULE-VERDICT",
+      "title": "카픽 구매 판정 기준",
+      "category": "규정",
+      "class": "public",
+      "date": "2027-05-01",
+      "path": "raw/rules/verdict_rule.md",
+      "vehicles": [],
+      "source": "품질감사팀"
+    },
+    {
+      "doc_id": "RULE-DISCLOSE",
+      "title": "성능상태 고지 준칙",
+      "category": "규정",
+      "class": "internal",
+      "date": "2027-01-01",
+      "path": "raw/rules/disclosure_rule.md",
+      "vehicles": [],
+      "source": "품질감사팀"
+    },
+    {
+      "doc_id": "RULE-WARRANTY",
+      "title": "인증 중고차 보증 규정",
+      "category": "규정",
+      "class": "public",
+      "date": "2027-01-01",
+      "path": "raw/rules/warranty.md",
+      "vehicles": [],
+      "source": "카픽모빌리티"
+    },
+    {
+      "doc_id": "RULE-DEPOSIT",
+      "title": "가계약(계약금) 약관",
+      "category": "약관",
+      "class": "public",
+      "date": "2027-05-01",
+      "path": "raw/rules/deposit_terms.md",
+      "vehicles": [],
+      "source": "카픽모빌리티"
+    },
+    {
+      "doc_id": "PRIVACY-3P",
+      "title": "개인정보 제3자 제공 안내",
+      "category": "약관",
+      "class": "public",
+      "date": "2027-05-01",
+      "path": "raw/rules/privacy_third_party.html",
+      "vehicles": [],
+      "source": "개인정보보호팀"
+    },
+    {
+      "doc_id": "SPEC-MODELS",
+      "title": "차종 제원 요약",
+      "category": "제원",
+      "class": "public",
+      "date": "2027-01-10",
+      "path": "raw/specs/model_specs.md",
+      "vehicles": [],
+      "source": "카픽모빌리티"
+    },
+    {
+      "doc_id": "CS-MANUAL",
+      "title": "고객 상담 응대 매뉴얼",
+      "category": "상담",
+      "class": "internal",
+      "date": "2027-02-02",
+      "path": "raw/cs/cs_manual.md",
+      "vehicles": [],
+      "source": "고객센터"
+    },
+    {
+      "doc_id": "CS-LOG",
+      "title": "고객 상담 기록",
+      "category": "상담",
+      "class": "restricted",
+      "date": "2027-06-19",
+      "path": "raw/cs/consult_log.md",
+      "vehicles": [
+        "CP-1012",
+        "CP-1013",
+        "CP-1007"
+      ],
+      "source": "고객센터"
+    },
+    {
+      "doc_id": "QA-AUDIT",
+      "title": "품질감사 보고서",
+      "category": "감사",
+      "class": "restricted",
+      "date": "2027-04-03",
+      "path": "raw/audit/qa_audit.md",
+      "vehicles": [],
+      "source": "품질감사팀"
+    }
+  ]
+}

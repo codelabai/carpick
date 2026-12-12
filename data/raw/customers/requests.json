@@ -1,0 +1,27 @@
+[
+  {
+    "customer_id": "C101",
+    "vid": "CP-1012",
+    "consents": [
+      "loan"
+    ],
+    "requested_at": "2027-06-21T22:00:00"
+  },
+  {
+    "customer_id": "C102",
+    "vid": "CP-1013",
+    "consents": [
+      "loan",
+      "insurance"
+    ],
+    "requested_at": "2027-06-21T20:00:00"
+  },
+  {
+    "customer_id": "C103",
+    "vid": "CP-1007",
+    "consents": [
+      "insurance"
+    ],
+    "requested_at": "2027-06-21T18:00:00"
+  }
+]
