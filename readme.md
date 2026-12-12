@@ -13,7 +13,7 @@
 > 가계약은 승인된 판정서 그대로의 조건으로만 진행되고, 실패하면 자동 환불됩니다.
 > RAG 프로젝트 **carpick-rag**(딜러용 이력 조회 챗봇)를 전사 멀티에이전트로 확장한 LG CNS AI캠퍼스 「MCP 기반 Agentic AI」 최종 프로젝트 예시(0조)입니다.
 
-**포트폴리오**: https://codelabai.github.io/carpick/ · 모든 회사·인물·차량·시세·이력은 교육용 가상 데이터입니다.
+**라이브**: https://carpick.streamlit.app · **포트폴리오**: https://codelabai.github.io/carpick/ · 모든 회사·인물·차량·시세·이력은 교육용 가상 데이터입니다.
 
 ## 목차
 1. [프로젝트 개요](#1-프로젝트-개요) · 2. [데모](#2-데모) · 3. [팀 구성과 역할](#3-팀-구성과-역할) · 4. [기술 스택](#4-기술-스택)
@@ -347,6 +347,7 @@ carpick/
 |---|---|
 | `docs/00_커리큘럼_Day_매핑.md` | 커리큘럼 Day002~Day091 어디에 쓰였는지 |
 | `docs/01~06` | 기획·분석·설계·구현·테스트·배포 |
+| `docs/07_시연_가이드.md` | 계정별 시연 절차와 확인 포인트(실측값) · 8분 시연 순서 |
 | `docs/governance/ADR.md` | 아키텍처 결정 9건(판정 규칙·승인 토큰·saga·최소 전송 등) |
 | `docs/governance/THREAT_MODEL.md` | 위협 16종과 대응·검증 |
 | `docs/governance/EVAL_REPORT.md` 등 4종 | 평가·보안·비용·Release Checklist(자동 생성) |
