@@ -7,13 +7,13 @@ if not exist .venv\Scripts\python.exe (
   set PYTHONUTF8=1
   .venv\Scripts\python -m pip install -r requirements.txt
 )
-if not exist evaleport.json .venv\Scripts\python -m eval.run_eval
+if not exist eval\report.json .venv\Scripts\python -m eval.run_eval
 start "carpick AUTH" cmd /k ".venv\Scripts\python -m uvicorn app.security.aserver:app --port 8051"
 start "carpick CAPITAL" cmd /k ".venv\Scripts\python -m uvicorn app.a2a.partners:capital_app --port 8052"
 start "carpick INSURANCE" cmd /k ".venv\Scripts\python -m uvicorn app.a2a.partners:insurance_app --port 8053"
 timeout /t 3 >nul
 start "carpick API" cmd /k ".venv\Scripts\python -m uvicorn app.main:app --port 8050"
 timeout /t 5 >nul
-start "carpick UI" cmd /k ".venv\Scripts\python -m streamlit run uipp.py --server.port 8501"
+start "carpick UI" cmd /k ".venv\Scripts\python -m streamlit run ui\app.py --server.port 8501"
 timeout /t 4 >nul
 start http://localhost:8501

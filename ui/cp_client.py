@@ -33,9 +33,6 @@ def init_state() -> None:
             ss[k] = list(v) if isinstance(v, list) else v
 
 
-init_state()
-
-
 def api(method: str, path: str, **kw) -> httpx.Response:
     headers = {"Authorization": f"Bearer {ss.token}"} if ss.token else {}
     return httpx.request(method, f"{API}{path}", headers=headers, timeout=120, **kw)
@@ -113,8 +110,9 @@ def step_up() -> None:
 
 
 def logout() -> None:
+    """세션을 비우고 랜딩으로. 메뉴·필터 위젯 상태는 다음 실행에서 그려지지 않으므로 Streamlit 이 스스로 지운다."""
     for k in ("token", "user", "oauth", "sel", "flash", "vid", "rid"):
         ss[k] = None
-    ss.page = "내차사기"
     ss.chat = []
+    ss.pop("need_stepup", None)
     st.rerun()

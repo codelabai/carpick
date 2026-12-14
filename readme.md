@@ -116,7 +116,7 @@
 | 인증 | OAuth 2.1 인가 코드 + PKCE(S256) + OIDC · RS256 JWT · RFC 8693 토큰 교환(OBO) · step-up | `app/security/` |
 | 검색 | BM25 + 해시 임베딩 하이브리드 RRF · 등급 사전 필터 · 관계 그래프(Text2Cypher) | `app/lake/` `app/graph/` |
 | 서버 | FastAPI 0.165.2 + uvicorn · SSE 진행 | `app/main.py` |
-| 화면 | Streamlit 1.68.0 — 고객 커머스 + 검차 라인 콘솔 | `ui/` |
+| 화면 | Streamlit 1.68.0 — 랜딩·고객 커머스 + 검차 라인 콘솔 · Tailwind CSS 3.4(미리 컴파일) · Font Awesome 6 · Pretendard·G마켓 산스(눈누) · Outfit·JetBrains Mono(구글) · Unsplash | `ui/` |
 | 평가 | 골든셋 25 · Ragas 4지표 · 시뮬레이션 168 · Fleiss κ · judge 편향 보정 · OWASP · Release Gate | `eval/` |
 | 관측 | 실행 트리(노드·Tool·LLM·A2A 스팬)·OTel GenAI 의미 규칙·비용 원장 | `app/ops/` |
 
@@ -173,8 +173,9 @@
 - 동의 없으면 위임 자체를 안 하고, 계약상 제공 항목만 보내고 버린 항목을 기록합니다. 받는 쪽도 계약 밖 필드가 오면 거절합니다
 - 회사별 서킷 브레이커: 한 회사 장애가 다른 회사·판정을 막지 않고, 견적 없이도 판정서는 나옵니다("오늘 제공되지 않았습니다"로 표시)
 
-### 화면 디자인 — '계기판(Instrument Cluster)'
-- **고객**: 깔끔한 중고차 커머스. 매물은 사진 대신 차급별 실루엣·실제 색상의 일러스트. 판정서는 자동차 계기판처럼 — 점수 게이지(0~100), 리콜·사고·침수·기록부·이력·가격·적합도 **경고등 7개**가 사안별로 켜집니다
+### 화면 디자인 — '나이트 쇼룸 × 검차장'
+- **랜딩**: Unsplash 야간 차고 사진 위 히어로(‘사기 전에, 판정부터.’)와 시연 계정 로그인 패널, 검차 라인 4단계·판정서 미리보기·차급 사진 타일·신뢰 근거·AI 가드레일·푸터 — 안전 노랑 사선(hazard)·차선 점선이 테마 장식
+- **고객**: 상용 중고차 커머스 레이아웃(고정 상단바·배너·사진 차급 필터·반응형 카드 그리드·고정 구매 상자). 매물은 사진 대신 스포트라이트 무대 위 차급별 실루엣·실제 색상의 일러스트. 판정서는 자동차 계기판처럼 — 점수 게이지(0~100), 리콜·사고·침수·기록부·이력·가격·적합도 **경고등 7개**가 사안별로 켜집니다
 - **임직원**: 아스팔트색 '검차 라인' 콘솔. 칸반 레인(서명 대기 → 품질감사 → 발행·고객 결정 → 완료)에 매물 번호판 카드가 흐르고, 검토 작업대는 고객이 받을 화면 그대로의 미리보기와 검증 패널이 나란히 놓입니다
 - 스캔 기록부는 페이지 칩(1차/2차 OCR·판독 불가)으로, 외판 상태는 리프트 위 차체 평면도(교환 X·판금 W)로 보여 줍니다
 
@@ -311,7 +312,8 @@ carpick/
 │  ├─ ops/           tracing.py(실행 트리+OTel) ledger.py(FinOps)
 │  ├─ security/      aserver.py(OAuth+OIDC+토큰 교환) tokens.py oidc.py
 │  ├─ chat/service.py  main.py  domain.py  config.py  buildingsig.py
-├─ ui/               app.py(고객 커머스) cp_staff.py(검차 라인 콘솔) cp_components.py(계기판·차 일러스트) theme.css assets/
+├─ ui/               app.py(부팅·라우터) cp_public.py(랜딩·로그인) cp_customer.py(고객 커머스) cp_staff.py(검차 라인 콘솔) cp_components.py(계기판·차 일러스트·부품)
+│                    cp_client.py(세션·OAuth) theme.css(위젯·테마) tailwind.in.css·tailwind.config.js → tailwind.css(빌드 결과·커밋) assets/
 ├─ eval/             run_eval.py golden_verdict.jsonl(8) golden_chat.jsonl(17) harness.py ragas_lite.py calibration.json baseline.json report.md
 ├─ tests/            62개 (lake·graph·gateway·a2a·agents·chat·oauth·api·eval)
 ├─ data/             make_data.py(기준일 상대 생성기) raw/ 26문서 manifest.json approved_partners.json

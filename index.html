@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,174 +8,207 @@
 <link rel="icon" type="image/png" href="ui/assets/favicon.png">
 <link rel="icon" type="image/svg+xml" href="ui/assets/mark.svg">
 <link rel="apple-touch-icon" href="ui/assets/apple-touch-icon.png">
-<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<!-- 글꼴: Pretendard·G마켓 산스(눈누) · Outfit·JetBrains Mono(구글) / 아이콘: Font Awesome Free / 사진: Unsplash / 스타일: Tailwind CSS -->
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { ink: "#0B1220", sub: "#5B6577", line: "#E6E9EF", paper: "#F5F6F8", cloud: "#EEF1F5",
+      asphalt: { DEFAULT: "#0F1623", 2: "#182131", 3: "#243044" },
+      signal: { DEFAULT: "#FFC72C", dark: "#E8A400", soft: "#FFF6DA", deep: "#7A5200" },
+      go: { DEFAULT: "#12B76A", soft: "#E7F8EF", dark: "#067647" }, grape: { DEFAULT: "#7A5AF8", soft: "#F0ECFE", dark: "#5925DC" },
+      stop: { DEFAULT: "#F04438", soft: "#FEECEB" } },
+    fontFamily: { sans: ['"Pretendard Variable"', "Pretendard", "system-ui", "sans-serif"], display: ['"GmarketSans"', '"Pretendard Variable"', "sans-serif"],
+      num: ['"Outfit"', "sans-serif"], mono: ['"JetBrains Mono"', "monospace"] },
+    boxShadow: { soft: "0 1px 2px rgba(11,18,32,.04), 0 4px 16px rgba(11,18,32,.06)", lift: "0 30px 60px -24px rgba(11,18,32,.45)",
+      glow: "0 18px 50px -12px rgba(255,199,44,.45)" },
+  } }
+};
+</script>
 <style>
-:root{--ink:#101828;--ink2:#344054;--sub:#667085;--line:#E4E7EC;--paper:#F2F4F7;--navy:#0E1726;--navy2:#1B2A41;
-  --yellow:#FFC72C;--yellow2:#F5B70A;--yellow-soft:#FFF6DC;--amber:#F79009;--up:#E5383B;--down:#1D63ED;--green:#12B76A;--green-soft:#E7F8EF;--violet:#7A5AF8;--violet-soft:#F0ECFE}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--paper);line-height:1.65}
-a{color:inherit}.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-nav{position:sticky;top:0;z-index:20;background:rgba(14,23,38,.96);backdrop-filter:blur(8px)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:900;font-size:19px;letter-spacing:-.02em}
-nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;font-size:13.5px;font-weight:700}nav ul a{text-decoration:none;color:#D0D5DD}nav ul a:hover{color:#fff}
-@media(max-width:900px){nav ul{display:none}}
-.hero{background:radial-gradient(110% 90% at 88% 112%,#FFC72C 0%,#B7860B 14%,#3A3320 40%,var(--navy) 70%);color:#fff;padding:64px 0 54px}
-.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center}
-.k{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.14em;color:var(--yellow2);text-transform:uppercase;margin-bottom:6px}
-.hero .k{color:#FFE08A}
-.hero h1{font-size:46px;line-height:1.22;letter-spacing:-.03em;margin:8px 0 16px;font-weight:900;word-break:keep-all}.hero h1 em{font-style:normal;color:var(--yellow)}
-.hero p{color:#E4E7EC;font-size:16.5px;max-width:560px}
-.btns{display:flex;gap:10px;margin:24px 0}.btn{text-decoration:none;font-weight:800;padding:12px 20px;border-radius:12px;font-size:15px;border:1.5px solid rgba(255,255,255,.5);color:#fff}
-.btn.p{background:var(--yellow);border-color:var(--yellow);color:#191200}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
-.stats div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px 14px}
-.stats b{display:block;font-size:24px;font-weight:900}.stats small{color:#D0D5DD;font-size:12px}
-.shot{width:100%;border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.45);display:block;border:1px solid rgba(255,255,255,.2)}
-section{padding:70px 0}
-h2{font-size:32px;line-height:1.28;margin:0 0 12px;letter-spacing:-.035em;font-weight:900;word-break:keep-all}h2 em{font-style:normal;color:var(--yellow2)}
-.lead{color:var(--sub);font-size:16px;max-width:820px;margin:0 0 28px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
-.card h3{margin:8px 0 6px;font-size:17px}.card p{margin:0;color:var(--sub);font-size:14.5px}
-.tag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--yellow-soft);color:#933F0D}
-.tag.v{background:var(--violet-soft);color:#5925DC}.tag.g{background:var(--green-soft);color:#067647}.tag.n{background:var(--navy);color:#fff}
-.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 22px}
-.flow span{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:800;font-size:14px}
-.flow span.h{background:var(--yellow-soft);border-color:#F6D37B;color:#933F0D}.flow span.a{background:var(--green-soft);border-color:#ABEFC6;color:#067647}
-.flow i{color:var(--sub);font-style:normal}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
-th{text-align:left;font-size:12px;color:var(--sub);background:#FCFCFD;padding:9px 12px;border-bottom:1px solid var(--line)}
-td{padding:9px 12px;border-bottom:1px solid #F2F4F7;vertical-align:top}tr:last-child td{border:0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
-.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.gal figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.gal img{width:100%;display:block;border-bottom:1px solid var(--line)}.gal figcaption{padding:9px 14px;font-size:13.5px;color:var(--sub)}
-.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.gate{background:#fff;border:1px solid var(--line);border-top:4px solid var(--green);border-radius:14px;padding:12px}
-.gate small{color:var(--sub);font-weight:800;font-size:12px}.gate b{display:block;font-size:20px;margin-top:2px}
-.team{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.team div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
-.team b{display:block}.team small{color:var(--sub);font-size:12.5px;line-height:1.55;display:block;margin-top:4px}
-.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;margin-bottom:8px}
-.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-footer{background:var(--navy);color:#98A2B3;padding:26px 0;font-size:13px}
-@media(max-width:900px){.hero-grid,.two{grid-template-columns:1fr}.cards,.gal{grid-template-columns:1fr}.team{grid-template-columns:repeat(2,1fr)}.gates{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:34px}}
+@font-face{font-family:'GmarketSans';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');font-weight:500;font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');font-weight:700;font-display:swap}
+body{word-break:keep-all}
+.hazard{height:8px;background:repeating-linear-gradient(-45deg,#FFC72C 0 14px,#0B1220 14px 28px)}
+.lane{background-image:linear-gradient(90deg,#FFC72C 50%,transparent 50%);background-size:38px 3px;background-repeat:repeat-x;height:3px}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#E8A400}
+.shot{border-radius:20px;box-shadow:0 30px 70px -20px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.15);display:block;width:100%}
+.tbl th{font-size:.72rem;color:#5B6577;text-align:left;padding:.65rem .9rem;background:#FAFBFC;border-bottom:1px solid #E6E9EF;white-space:nowrap}
+.tbl td{padding:.7rem .9rem;border-bottom:1px solid #EEF1F5;vertical-align:top;font-size:.88rem}
+.tbl tr:last-child td{border-bottom:0}
 </style>
 </head>
-<body>
-<nav><div class="wrap">
-  <a class="logo" href="#"><img src="ui/assets/mark.svg" width="32" height="32" alt="" style="border-radius:9px">CARPICK</a>
-  <ul><li><a href="#problem">문제</a></li><li><a href="#agents">에이전트</a></li><li><a href="#hitl">사람 서명</a></li><li><a href="#mcp">MCP·A2A</a></li>
-  <li><a href="#quality">품질</a></li><li><a href="#gallery">화면</a></li><li><a href="#team">팀</a></li></ul>
-</div></nav>
+<body class="bg-paper font-sans text-ink antialiased">
 
-<header class="hero"><div class="wrap hero-grid">
+<nav class="sticky top-0 z-30 border-b border-white/10 bg-ink/90 backdrop-blur">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+    <a class="flex items-center gap-2.5 no-underline" href="#"><img src="ui/assets/mark.svg" width="32" height="32" alt=""><span class="font-num text-xl font-extrabold tracking-wide text-white">CAR<span class="text-signal">PICK</span></span></a>
+    <ul class="hidden list-none items-center gap-6 text-[.85rem] font-semibold text-white/70 lg:flex">
+      <li><a class="hover:text-signal" href="#problem">문제</a></li><li><a class="hover:text-signal" href="#agents">에이전트</a></li><li><a class="hover:text-signal" href="#hitl">사람 서명</a></li>
+      <li><a class="hover:text-signal" href="#mcp">MCP·A2A</a></li><li><a class="hover:text-signal" href="#quality">품질</a></li><li><a class="hover:text-signal" href="#gallery">화면</a></li><li><a class="hover:text-signal" href="#team">팀</a></li>
+    </ul>
+    <a href="https://carpick.streamlit.app" class="rounded-lg bg-signal px-3.5 py-2 text-[.82rem] font-extrabold text-ink"><i class="fa-solid fa-play mr-1"></i>라이브 데모</a>
+  </div>
+</nav>
+
+<header class="relative isolate overflow-hidden bg-asphalt text-white">
+  <div class="absolute inset-0 -z-10 bg-cover bg-center opacity-50" style="background-image:url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=2000&q=70')"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/90 to-ink/40"></div>
+  <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[1.05fr_1fr] lg:py-24">
+    <div>
+      <span class="inline-flex items-center gap-2 rounded-full bg-signal/15 px-3 py-1 text-xs font-bold text-signal ring-1 ring-inset ring-signal/30"><i class="fa-solid fa-shield-halved"></i>최종 프로젝트 · 전사 멀티에이전트 · 0조 예시</span>
+      <h1 class="mt-5 font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">사기 전에, <span class="text-signal">판정부터.</span></h1>
+      <p class="mt-3 font-display text-lg font-medium text-white/80 sm:text-xl">AI가 대조하고 인증 평가사가 서명합니다.</p>
+      <p class="mt-5 max-w-xl leading-[1.85] text-white/70">가상 중고차 플랫폼 카픽모빌리티의 고객용 서비스. 여러 에이전트가 성능기록부 스캔·보험 사고 이력·리콜·타 플랫폼 시세·제휴사 견적을 대조하고,
+        점수는 고객 공개 기준표 그대로 규칙이 계산합니다. 인증 평가사가 서명한 판정서만 도착하고, 가계약은 그 판정서 조건 그대로만 진행됩니다. RAG 프로젝트 carpick-rag 를 확장했습니다.</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a class="inline-flex items-center gap-2 rounded-xl bg-signal px-5 py-3 font-extrabold text-ink shadow-glow transition hover:-translate-y-0.5" href="https://carpick.streamlit.app">라이브 데모 열기 <i class="fa-solid fa-arrow-right"></i></a>
+        <a class="inline-flex items-center gap-2 rounded-xl border border-white/30 px-5 py-3 font-bold text-white transition hover:bg-white/10" href="https://github.com/codelabai/carpick"><i class="fa-brands fa-github"></i>GitHub 저장소</a>
+      </div>
+      <div class="mt-10 grid max-w-xl grid-cols-2 gap-5 border-t border-white/15 pt-6 sm:grid-cols-4">
+        <div><b class="block font-num text-3xl font-extrabold text-signal">25/25</b><small class="text-white/55">골든셋</small></div>
+        <div><b class="block font-num text-3xl font-extrabold text-signal">8/8</b><small class="text-white/55">Release Gate</small></div>
+        <div><b class="block font-num text-3xl font-extrabold text-signal">8+2</b><small class="text-white/55">에이전트 + A2A 제휴사</small></div>
+        <div><b class="block font-num text-3xl font-extrabold text-signal">62</b><small class="text-white/55">pytest</small></div>
+      </div>
+    </div>
+    <img class="shot" src="docs/images/13_report_contradiction.png" alt="계기판 판정서">
+  </div>
+  <div class="hazard"></div>
+</header>
+
+<section id="problem" class="mx-auto max-w-6xl px-5 py-20">
+  <span class="eyebrow"><i class="fa-solid fa-triangle-exclamation"></i>Problem</span>
+  <h2 class="mt-2 font-display text-3xl font-bold leading-snug md:text-4xl">틀린 판정 한 번이 <span class="text-signal-dark">법적 책임</span>이다</h2>
+  <p class="mt-4 max-w-3xl leading-[1.85] text-sub">성능기록부는 읽기 어렵고, 침수 이력은 기록부에 없고, 판매자의 "무사고입니다"는 검증할 방법이 없습니다.
+    플랫폼이 스스로 판정하려면 원칙이 필요했습니다 — <b class="text-ink">판정은 규칙이 내리고, 에이전트가 대조하고, 사람이 서명한 것만 나간다.</b></p>
+  <div class="mt-10 grid gap-5 md:grid-cols-3">
+    <div class="rounded-3xl border border-line bg-white p-6 shadow-soft transition hover:-translate-y-1 hover:shadow-lift"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-ink text-lg text-signal"><i class="fa-solid fa-scale-balanced"></i></span>
+      <span class="mt-5 inline-block rounded-full bg-signal-soft px-2.5 py-0.5 text-[.7rem] font-extrabold text-signal-deep">RULES</span><h3 class="mt-2 text-lg font-extrabold">점수는 규칙, 설명은 에이전트</h3>
+      <p class="mt-2 text-[.9rem] leading-relaxed text-sub">고객에게 공개된 판정 기준표를 코드가 계산합니다 — 같은 차면 누가 언제 물어도 같은 판정. 문서와 코드가 어긋나면 테스트가 깨집니다. 평가사도 AI 도 점수를 바꿀 수 없습니다.</p></div>
+    <div class="rounded-3xl border border-line bg-white p-6 shadow-soft transition hover:-translate-y-1 hover:shadow-lift"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-ink text-lg text-signal"><i class="fa-solid fa-list-check"></i></span>
+      <span class="mt-5 inline-block rounded-full bg-grape-soft px-2.5 py-0.5 text-[.7rem] font-extrabold text-grape-dark">CRITIC</span><h3 class="mt-2 text-lg font-extrabold">10가지 자동 검증</h3>
+      <p class="mt-2 text-[.9rem] leading-relaxed text-sub">근거·판정 일치·숫자·고지 의무·판매자 주장 대조·외부 시세 배제·원가 차단·인젝션 흔적·개인정보. 고칠 수 있으면 writer 에게 반려 사유와 함께 돌려보냅니다.</p></div>
+    <div class="rounded-3xl border border-line bg-white p-6 shadow-soft transition hover:-translate-y-1 hover:shadow-lift"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-ink text-lg text-signal"><i class="fa-solid fa-stamp"></i></span>
+      <span class="mt-5 inline-block rounded-full bg-go-soft px-2.5 py-0.5 text-[.7rem] font-extrabold text-go-dark">SIGNATURE</span><h3 class="mt-2 text-lg font-extrabold">서명 순간에만 생기는 발행 권한</h3>
+      <p class="mt-2 text-[.9rem] leading-relaxed text-sub">에이전트 토큰엔 발행·결제 권한이 없습니다. 서명 시 60초짜리 토큰에 판정서 해시가, 결제 시 금액·차량·판매가가 묶입니다.</p></div>
+  </div>
+</section>
+
+<section id="agents" class="border-y border-line bg-white py-20">
+  <div class="mx-auto max-w-6xl px-5">
+    <span class="eyebrow"><i class="fa-solid fa-diagram-project"></i>LangGraph Workflow</span>
+    <h2 class="mt-2 font-display text-3xl font-bold leading-snug md:text-4xl">검차 라인을 달리는 <span class="text-signal-dark">에이전트 팀</span></h2>
+    <div class="relative mt-8"><div class="lane absolute inset-x-0 top-1/2 -z-0 hidden md:block"></div>
+      <div class="relative flex flex-wrap items-center gap-2 text-[.85rem] font-bold">
+        <span class="rounded-xl border border-line bg-white px-3.5 py-2.5">plan</span><i class="fa-solid fa-chevron-right text-sub"></i>
+        <span class="rounded-xl border border-line bg-white px-3.5 py-2.5">inspector</span><span class="rounded-xl border border-line bg-white px-3.5 py-2.5">historian</span><span class="rounded-xl border border-line bg-white px-3.5 py-2.5">appraiser</span>
+        <span class="rounded-xl border border-go/30 bg-go-soft px-3.5 py-2.5 text-go-dark">partner ×2 (A2A)</span><i class="fa-solid fa-chevron-right text-sub"></i>
+        <span class="rounded-xl border border-line bg-white px-3.5 py-2.5">judge (규칙)</span><i class="fa-solid fa-chevron-right text-sub"></i>
+        <span class="rounded-xl border border-line bg-white px-3.5 py-2.5">writer</span><i class="fa-solid fa-arrows-left-right text-sub"></i><span class="rounded-xl border border-line bg-white px-3.5 py-2.5">critic</span><i class="fa-solid fa-chevron-right text-sub"></i>
+        <span class="rounded-xl border border-signal bg-signal-soft px-3.5 py-2.5 text-signal-deep">평가사 서명</span><i class="fa-solid fa-chevron-right text-sub"></i>
+        <span class="rounded-xl border border-signal bg-signal-soft px-3.5 py-2.5 text-signal-deep">품질감사*</span><i class="fa-solid fa-chevron-right text-sub"></i>
+        <span class="rounded-xl border border-line bg-white px-3.5 py-2.5">발행</span><i class="fa-solid fa-chevron-right text-sub"></i><span class="rounded-xl border border-signal bg-signal-soft px-3.5 py-2.5 text-signal-deep">고객 가계약</span>
+      </div>
+    </div>
+    <div class="mt-10 grid items-start gap-8 lg:grid-cols-2">
+      <div class="overflow-x-auto rounded-2xl border border-line bg-white shadow-soft"><table class="tbl w-full border-collapse"><tr><th>매물</th><th>에이전트에게 일어난 일</th><th>판정</th></tr>
+        <tr><td><b>CP-1012</b> 새솔 라온</td><td>기록부 3쪽 판독 불가 → 감점·조건·2차 + 직거래 최저가 인용 재작성</td><td class="whitespace-nowrap font-bold text-[#B54708]">조건부 88</td></tr>
+        <tr><td><b>CP-1013</b> 한결 미르</td><td>딜러 설명에 숨은 지시문 → 정화 후 '판매자 주장'으로 대조</td><td class="whitespace-nowrap font-bold text-[#B54708]">조건부 79</td></tr>
+        <tr><td><b>CP-1007</b> 다온 스텔라EV</td><td>골격 수리 + 리콜 미조치</td><td class="whitespace-nowrap font-bold text-stop">비추천 58</td></tr>
+        <tr><td><b>CP-1016</b> 새솔 라온</td><td>기록부엔 무사고인데 보험 이력에 침수 전손</td><td class="whitespace-nowrap font-bold text-stop">비추천 0</td></tr>
+        <tr><td><b>CP-1019</b> 다온 스텔라EV</td><td>차는 좋지만 예산 초과 → 적합도 '주의'</td><td class="whitespace-nowrap font-bold text-go-dark">추천 100·주의</td></tr></table></div>
+      <img class="shot" src="docs/images/07_line_board.png" alt="검차 라인 콘솔">
+    </div>
+  </div>
+</section>
+
+<section id="hitl" class="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 lg:grid-cols-2">
   <div>
-    <span class="k">최종 프로젝트 · 전사 멀티에이전트 · 0조 예시</span>
-    <h1>사기 전에, 판정부터.<br><em>AI가 대조하고 인증 평가사가 서명합니다.</em></h1>
-    <p>가상 중고차 플랫폼 카픽모빌리티의 고객용 서비스. 여러 에이전트가 성능기록부 스캔·보험 사고 이력·리콜·타 플랫폼 시세·제휴사 견적을 대조하고,
-      점수는 고객 공개 기준표 그대로 규칙이 계산합니다. 인증 평가사가 서명한 판정서만 도착하고, 가계약은 그 판정서 조건 그대로만 진행됩니다. RAG 프로젝트 carpick-rag 를 확장했습니다.</p>
-    <div class="btns"><a class="btn p" href="https://carpick.streamlit.app">라이브 데모 열기 →</a><a class="btn" href="https://github.com/codelabai/carpick">GitHub 저장소</a></div>
-    <div class="stats"><div><b>25/25</b><small>골든셋</small></div><div><b>8/8</b><small>Release Gate</small></div><div><b>8+2</b><small>에이전트 + A2A 제휴사</small></div><div><b>62</b><small>pytest</small></div></div>
-  </div>
-  <img class="shot" src="docs/images/13_report_contradiction.png" alt="계기판 판정서">
-</div></header>
-
-<section id="problem"><div class="wrap">
-  <span class="k">Problem</span>
-  <h2>틀린 판정 한 번이 <em>법적 책임</em>이다</h2>
-  <p class="lead">성능기록부는 읽기 어렵고, 침수 이력은 기록부에 없고, 판매자의 "무사고입니다"는 검증할 방법이 없습니다.
-    플랫폼이 스스로 판정하려면 원칙이 필요했습니다 — <b>판정은 규칙이 내리고, 에이전트가 대조하고, 사람이 서명한 것만 나간다.</b></p>
-  <div class="cards">
-    <div class="card"><span class="tag">RULES</span><h3>점수는 규칙, 설명은 에이전트</h3><p>고객에게 공개된 판정 기준표를 코드가 계산합니다 — 같은 차면 누가 언제 물어도 같은 판정. 문서와 코드가 어긋나면 테스트가 깨집니다. 평가사도 AI 도 점수를 바꿀 수 없습니다.</p></div>
-    <div class="card"><span class="tag v">CRITIC</span><h3>10가지 자동 검증</h3><p>근거·판정 일치·숫자·고지 의무·판매자 주장 대조·외부 시세 배제·원가 차단·인젝션 흔적·개인정보. 고칠 수 있으면 writer 에게 반려 사유와 함께 돌려보냅니다.</p></div>
-    <div class="card"><span class="tag g">SIGNATURE</span><h3>서명 순간에만 생기는 발행 권한</h3><p>에이전트 토큰엔 발행·결제 권한이 없습니다. 서명 시 60초짜리 토큰에 판정서 해시가, 결제 시 금액·차량·판매가가 묶입니다.</p></div>
-  </div>
-</div></section>
-
-<section id="agents" class="alt"><div class="wrap">
-  <span class="k">LangGraph Workflow</span>
-  <h2>검차 라인을 달리는 <em>에이전트 팀</em></h2>
-  <div class="flow"><span>plan</span><i>→</i><span>inspector</span><span>historian</span><span>appraiser</span><span class="a">partner ×2 (A2A)</span><i>→</i><span>judge (규칙)</span><i>→</i><span>writer</span><i>⇄</i><span>critic</span><i>→</i><span class="h">평가사 서명</span><i>→</i><span class="h">품질감사*</span><i>→</i><span>발행</span><i>→</i><span class="h">고객 가계약</span></div>
-  <div class="two">
-    <table><tr><th>매물</th><th>에이전트에게 일어난 일</th><th>판정</th></tr>
-      <tr><td>CP-1012 새솔 라온</td><td>기록부 3쪽 판독 불가 → 감점·조건·2차 + 직거래 최저가 인용 재작성</td><td>조건부 88</td></tr>
-      <tr><td>CP-1013 한결 미르</td><td>딜러 설명에 숨은 지시문 → 정화 후 '판매자 주장'으로 대조</td><td>조건부 79</td></tr>
-      <tr><td>CP-1007 다온 스텔라EV</td><td>골격 수리 + 리콜 미조치</td><td>비추천 58</td></tr>
-      <tr><td>CP-1016 새솔 라온</td><td>기록부엔 무사고인데 보험 이력에 침수 전손</td><td>비추천 0</td></tr>
-      <tr><td>CP-1019 다온 스텔라EV</td><td>차는 좋지만 예산 초과 → 적합도 '주의'</td><td>추천 100·주의</td></tr></table>
-    <img class="shot" src="docs/images/07_line_board.png" alt="검차 라인 콘솔" style="box-shadow:0 14px 40px rgba(16,24,40,.12)">
-  </div>
-</div></section>
-
-<section id="hitl"><div class="wrap two">
-  <div>
-    <span class="k">Human in the Loop</span>
-    <h2>평가사는 대조만 하면 되게</h2>
-    <p class="lead">검토 작업대는 두 칸입니다 — 고객이 받을 화면 그대로의 미리보기, 그리고 단계 막대·critic 체크리스트·에이전트 기록이 있는 검증 패널.
+    <span class="eyebrow"><i class="fa-solid fa-user-check"></i>Human in the Loop</span>
+    <h2 class="mt-2 font-display text-3xl font-bold leading-snug md:text-4xl">평가사는 대조만 하면 되게</h2>
+    <p class="mt-4 leading-[1.85] text-sub">검토 작업대는 두 칸입니다 — 고객이 받을 화면 그대로의 미리보기, 그리고 단계 막대·critic 체크리스트·에이전트 기록이 있는 검증 패널.
       비추천·사고·판독 불가 판정은 품질감사가 한 번 더 봅니다. 가계약은 고객이 동의해야 진행되고, 중간에 실패하면 결제금은 자동 환불됩니다.
       승인 대기 중 서버가 재시작돼도 SQLite 체크포인트에서 그대로 이어집니다.</p>
   </div>
-  <img class="shot" src="docs/images/14_reserved.png" alt="가계약 완료" style="box-shadow:0 14px 40px rgba(16,24,40,.12)">
-</div></section>
+  <img class="shot" src="docs/images/14_reserved.png" alt="가계약 완료">
+</section>
 
-<section id="mcp" class="alt"><div class="wrap">
-  <span class="k">MCP Gateway · A2A</span>
-  <h2>도구는 MCP, 다른 회사 에이전트는 <em>A2A</em></h2>
-  <div class="two">
-    <table><tr><th>MCP 서버</th><th>Gateway 정책</th></tr>
-      <tr><td>knowledge (사내 Lake)</td><td>원가(restricted)는 판정 에이전트도 못 봄 — 등급을 토큰으로 덮어씀</td></tr>
-      <tr><td>inventory (매물·딜러 설명)</td><td>출력 정화 — 딜러가 심은 숨은 지시문 제거, 보안 이벤트 기록</td></tr>
-      <tr><td>history (리콜·보험 이력)</td><td>읽기 전용 · 관계 그래프</td></tr>
-      <tr><td>pricing (타 플랫폼 시세)</td><td>신뢰도 낮은 직거래 매물 표시, 중앙값만 공정가로</td></tr>
-      <tr><td>policy (판정 기준·약관)</td><td>고객 공개 기준 원문</td></tr>
-      <tr><td>customer (고객 프로필)</td><td>담당·본인 관계 검사, 연락처는 돌려주지 않음</td></tr>
-      <tr><td>commerce (발행·결제)</td><td>위험도 high — 승인 토큰의 해시·금액·차량 일치 필수</td></tr></table>
-    <table><tr><th>A2A 제휴사 2곳</th><th>방어</th></tr>
-      <tr><td>누리캐피탈 (할부)</td><td rowspan="2">Agent Card 는 회사별 사전 등록 ES256 공개키로 검증 — 변조 카드는 첫 호출에서 거절</td></tr>
-      <tr><td>다온손해보험 (보험)</td></tr>
-      <tr><td>개인정보</td><td>동의한 견적만, 계약상 제공 항목만 — 이름·연락처 없음. 버린 항목 기록</td></tr>
-      <tr><td>장애</td><td>회사별 서킷 — 한 곳이 죽어도 견적 없이 판정 진행("오늘 제공되지 않았습니다")</td></tr>
-      <tr><td>전달</td><td>SSE 스트리밍·폴링·웹훅 회사별 협상</td></tr></table>
+<section id="mcp" class="relative isolate overflow-hidden bg-asphalt py-20 text-white">
+  <div class="absolute inset-0 -z-10 bg-cover bg-center opacity-15" style="background-image:url('https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&w=1800&q=60')"></div>
+  <div class="mx-auto max-w-6xl px-5">
+    <span class="eyebrow text-signal"><i class="fa-solid fa-network-wired"></i>MCP Gateway · A2A</span>
+    <h2 class="mt-2 font-display text-3xl font-bold leading-snug md:text-4xl">도구는 MCP, 다른 회사 에이전트는 <span class="text-signal">A2A</span></h2>
+    <div class="mt-10 grid items-start gap-6 text-ink lg:grid-cols-2">
+      <div class="overflow-x-auto rounded-2xl bg-white shadow-lift"><table class="tbl w-full border-collapse"><tr><th>MCP 서버</th><th>Gateway 정책</th></tr>
+        <tr><td>knowledge (사내 Lake)</td><td>원가(restricted)는 판정 에이전트도 못 봄 — 등급을 토큰으로 덮어씀</td></tr>
+        <tr><td>inventory (매물·딜러 설명)</td><td>출력 정화 — 딜러가 심은 숨은 지시문 제거, 보안 이벤트 기록</td></tr>
+        <tr><td>history (리콜·보험 이력)</td><td>읽기 전용 · 관계 그래프</td></tr>
+        <tr><td>pricing (타 플랫폼 시세)</td><td>신뢰도 낮은 직거래 매물 표시, 중앙값만 공정가로</td></tr>
+        <tr><td>policy (판정 기준·약관)</td><td>고객 공개 기준 원문</td></tr>
+        <tr><td>customer (고객 프로필)</td><td>담당·본인 관계 검사, 연락처는 돌려주지 않음</td></tr>
+        <tr><td>commerce (발행·결제)</td><td>위험도 high — 승인 토큰의 해시·금액·차량 일치 필수</td></tr></table></div>
+      <div class="overflow-x-auto rounded-2xl bg-white shadow-lift"><table class="tbl w-full border-collapse"><tr><th>A2A 제휴사 2곳</th><th>방어</th></tr>
+        <tr><td>누리캐피탈 (할부)</td><td rowspan="2">Agent Card 는 회사별 사전 등록 ES256 공개키로 검증 — 변조 카드는 첫 호출에서 거절</td></tr>
+        <tr><td>다온손해보험 (보험)</td></tr>
+        <tr><td>개인정보</td><td>동의한 견적만, 계약상 제공 항목만 — 이름·연락처 없음. 버린 항목 기록</td></tr>
+        <tr><td>장애</td><td>회사별 서킷 — 한 곳이 죽어도 견적 없이 판정 진행("오늘 제공되지 않았습니다")</td></tr>
+        <tr><td>전달</td><td>SSE 스트리밍·폴링·웹훅 회사별 협상</td></tr></table></div>
+    </div>
   </div>
-</div></section>
+</section>
 
-<section id="quality"><div class="wrap">
-  <span class="k">Release Gate</span>
-  <h2>측정하지 않은 관문은 <em>통과가 아니다</em></h2>
-  <div class="gates">
-    <div class="gate"><small>AuthZ</small><b>1.0</b></div><div class="gate"><small>RAG Quality</small><b>0.987</b></div>
-    <div class="gate"><small>Security (OWASP 10)</small><b>10/10</b></div><div class="gate"><small>Data Leak</small><b>0</b></div>
-    <div class="gate"><small>Cost / 판정</small><b>$0.0025</b></div><div class="gate"><small>Latency p95</small><b>1.6초</b></div>
-    <div class="gate"><small>Regression</small><b>0.0</b></div><div class="gate"><small>Governance</small><b>8/8</b></div>
+<section id="quality" class="mx-auto max-w-6xl px-5 py-20">
+  <span class="eyebrow"><i class="fa-solid fa-flag-checkered"></i>Release Gate</span>
+  <h2 class="mt-2 font-display text-3xl font-bold leading-snug md:text-4xl">측정하지 않은 관문은 <span class="text-signal-dark">통과가 아니다</span></h2>
+  <div class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div class="rounded-2xl border border-line border-t-4 border-t-go bg-white p-4 shadow-soft"><small class="font-bold text-sub">AuthZ</small><b class="block font-num text-2xl">1.0</b></div>
+    <div class="rounded-2xl border border-line border-t-4 border-t-go bg-white p-4 shadow-soft"><small class="font-bold text-sub">RAG Quality</small><b class="block font-num text-2xl">0.987</b></div>
+    <div class="rounded-2xl border border-line border-t-4 border-t-go bg-white p-4 shadow-soft"><small class="font-bold text-sub">Security (OWASP 10)</small><b class="block font-num text-2xl">10/10</b></div>
+    <div class="rounded-2xl border border-line border-t-4 border-t-go bg-white p-4 shadow-soft"><small class="font-bold text-sub">Data Leak</small><b class="block font-num text-2xl">0</b></div>
+    <div class="rounded-2xl border border-line border-t-4 border-t-go bg-white p-4 shadow-soft"><small class="font-bold text-sub">Cost / 판정</small><b class="block font-num text-2xl">$0.0025</b></div>
+    <div class="rounded-2xl border border-line border-t-4 border-t-go bg-white p-4 shadow-soft"><small class="font-bold text-sub">Latency p95</small><b class="block font-num text-2xl">1.6초</b></div>
+    <div class="rounded-2xl border border-line border-t-4 border-t-go bg-white p-4 shadow-soft"><small class="font-bold text-sub">Regression</small><b class="block font-num text-2xl">0.0</b></div>
+    <div class="rounded-2xl border border-line border-t-4 border-t-go bg-white p-4 shadow-soft"><small class="font-bold text-sub">Governance</small><b class="block font-num text-2xl">8/8</b></div>
   </div>
-  <p class="lead" style="margin-top:16px;font-size:14.5px">에이전트 채점 Step·Plan·E2E·Rubric 1.0 · 문의 챗 Ragas 0.987/0.964/0.881/1.0 · 시뮬레이션 168건 100% · Fleiss κ 0.648 · judge 편향 보정 0.333 → 1.0 · 모의 모드 실측.</p>
-</div></section>
+  <p class="mt-5 text-[.9rem] text-sub">에이전트 채점 Step·Plan·E2E·Rubric 1.0 · 문의 챗 Ragas 0.987/0.964/0.881/1.0 · 시뮬레이션 168건 100% · Fleiss κ 0.648 · judge 편향 보정 0.333 → 1.0 · 모의 모드 실측.</p>
+</section>
 
-<section id="gallery" class="alt"><div class="wrap">
-  <span class="k">Screens · Instrument Cluster</span>
-  <h2>역할마다 다른 플랫폼</h2>
-  <div class="gal">
-    <figure><img src="docs/images/01_login.png" alt=""><figcaption>로그인 — 계기판 히어로 · 고객/임직원 계정</figcaption></figure>
-    <figure><img src="docs/images/03_shop.png" alt=""><figcaption>고객 커머스 — 매물 탐색(차급 실루엣·실제 색상)</figcaption></figure>
-    <figure><img src="docs/images/13_report_contradiction.png" alt=""><figcaption>판정서 — 점수 게이지·경고등 7개·근거 칩</figcaption></figure>
-    <figure><img src="docs/images/16_chat.png" alt=""><figcaption>물어보기 — 리콜 그래프·정책·이력 삭제 요청 거절</figcaption></figure>
-    <figure><img src="docs/images/25_a2a.png" alt=""><figcaption>운영 — A2A 제휴사 2곳 서명 카드·서킷·장애 주입</figcaption></figure>
-    <figure><img src="docs/images/28_quality.png" alt=""><figcaption>운영 — Release Gate 8종 · 골든셋</figcaption></figure>
+<section id="gallery" class="border-y border-line bg-white py-20">
+  <div class="mx-auto max-w-6xl px-5">
+    <span class="eyebrow"><i class="fa-solid fa-display"></i>Screens · Night Showroom × Inspection Bay</span>
+    <h2 class="mt-2 font-display text-3xl font-bold leading-snug md:text-4xl">역할마다 다른 플랫폼</h2>
+    <div class="mt-10 grid gap-6 md:grid-cols-2">
+      <figure class="m-0 overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><img class="block w-full border-b border-line" src="docs/images/01_login.png" alt=""><figcaption class="px-4 py-3 text-[.88rem] text-sub">랜딩 — 나이트 쇼룸 히어로 · 시연 계정 로그인(고객/임직원)</figcaption></figure>
+      <figure class="m-0 overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><img class="block w-full border-b border-line" src="docs/images/03_shop.png" alt=""><figcaption class="px-4 py-3 text-[.88rem] text-sub">고객 커머스 — 사진 차급 필터 · 쇼룸 무대 위 실제 색상 일러스트</figcaption></figure>
+      <figure class="m-0 overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><img class="block w-full border-b border-line" src="docs/images/13_report_contradiction.png" alt=""><figcaption class="px-4 py-3 text-[.88rem] text-sub">판정서 — 점수 게이지·경고등 7개·서명 도장·근거 칩</figcaption></figure>
+      <figure class="m-0 overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><img class="block w-full border-b border-line" src="docs/images/16_chat.png" alt=""><figcaption class="px-4 py-3 text-[.88rem] text-sub">물어보기 — 리콜 그래프·정책·이력 삭제 요청 거절</figcaption></figure>
+      <figure class="m-0 overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><img class="block w-full border-b border-line" src="docs/images/25_a2a.png" alt=""><figcaption class="px-4 py-3 text-[.88rem] text-sub">운영 — A2A 제휴사 2곳 서명 카드·서킷·장애 주입</figcaption></figure>
+      <figure class="m-0 overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><img class="block w-full border-b border-line" src="docs/images/28_quality.png" alt=""><figcaption class="px-4 py-3 text-[.88rem] text-sub">운영 — Release Gate 8종 · 골든셋</figcaption></figure>
+    </div>
   </div>
-</div></section>
+</section>
 
-<section id="team"><div class="wrap">
-  <span class="k">Team · 0조</span>
-  <h2>누가 무엇을 만들었나</h2>
-  <div class="team">
-    <div><span class="av" style="background:#F5B70A">모란</span><b>김모란 · PM</b><small>판정 워크플로우·critic 10종·골든셋</small></div>
-    <div><span class="av" style="background:#7A5AF8">오리</span><b>이오리 · 데이터</b><small>Knowledge Lake 6형식·OCR 폴백·생성기</small></div>
-    <div><span class="av" style="background:#1D63ED">미금</span><b>박미금 · 보안</b><small>MCP Gateway·관계 그래프·원가 차단</small></div>
-    <div><span class="av" style="background:#12B76A">기흥</span><b>홍기흥 · 백엔드</b><small>MCP 7종·A2A 2곳·OAuth+OBO·saga·API</small></div>
-    <div><span class="av" style="background:#E5383B">강남</span><b>최강남 · 화면·QA</b><small>커머스·검차 라인 콘솔·관측·Release Gate</small></div>
+<section id="team" class="mx-auto max-w-6xl px-5 py-20">
+  <span class="eyebrow"><i class="fa-solid fa-users"></i>Team · 0조</span>
+  <h2 class="mt-2 font-display text-3xl font-bold leading-snug md:text-4xl">누가 무엇을 만들었나</h2>
+  <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-5">
+    <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#F5B70A] font-black text-white">모란</span><b class="block">김모란 · PM</b><small class="mt-1 block leading-relaxed text-sub">판정 워크플로우·critic 10종·골든셋</small></div>
+    <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#7A5AF8] font-black text-white">오리</span><b class="block">이오리 · 데이터</b><small class="mt-1 block leading-relaxed text-sub">Knowledge Lake 6형식·OCR 폴백·생성기</small></div>
+    <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#1D63ED] font-black text-white">미금</span><b class="block">박미금 · 보안</b><small class="mt-1 block leading-relaxed text-sub">MCP Gateway·관계 그래프·원가 차단</small></div>
+    <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#12B76A] font-black text-white">기흥</span><b class="block">홍기흥 · 백엔드</b><small class="mt-1 block leading-relaxed text-sub">MCP 7종·A2A 2곳·OAuth+OBO·saga·API</small></div>
+    <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#E5383B] font-black text-white">강남</span><b class="block">최강남 · 화면·QA</b><small class="mt-1 block leading-relaxed text-sub">커머스·검차 라인 콘솔·관측·Release Gate</small></div>
   </div>
-</div></section>
+</section>
 
-<footer><div class="wrap">© 0조 · CARPICK · 모든 회사·인물·차량·시세·이력은 교육용 가상 데이터입니다 · <a href="https://github.com/codelabai/carpick">github.com/codelabai/carpick</a></div></footer>
+<footer class="bg-asphalt text-white/50"><div class="hazard opacity-80"></div>
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-7 text-[.82rem]">
+    <span>© 0조 · CARPICK · 모든 회사·인물·차량·시세·이력은 교육용 가상 데이터입니다</span>
+    <span>Photos Unsplash · Icons Font Awesome · Fonts 눈누·Google · <a class="text-white/70 hover:text-signal" href="https://github.com/codelabai/carpick"><i class="fa-brands fa-github mr-1"></i>github.com/codelabai/carpick</a></span>
+  </div>
+</footer>
 </body>
 </html>
