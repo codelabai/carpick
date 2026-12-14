@@ -120,7 +120,7 @@
 | 평가 | 골든셋 25 · Ragas 4지표 · 시뮬레이션 168 · Fleiss κ · judge 편향 보정 · OWASP · Release Gate | `eval/` |
 | 관측 | 실행 트리(노드·Tool·LLM·A2A 스팬)·OTel GenAI 의미 규칙·비용 원장 | `app/ops/` |
 
-모두 API 키 없이 모의 모드로 실행됩니다. `GEMINI_API_KEY`/`OPENAI_API_KEY`가 있으면 실제 모델로 다듬습니다(사실·숫자는 언제나 Tool 결과).
+모두 API 키 없이 모의 모드로 실행됩니다. `OPENAI_API_KEY`(우선)/`GEMINI_API_KEY`가 있으면 실제 모델로 다듬습니다(사실·숫자는 언제나 Tool 결과).
 
 ---
 
@@ -294,7 +294,7 @@ streamlit run ui/app.py                               # http://localhost:8501
 
 화면을 열면 인가 서버(:8051)·제휴사 2곳(:8052/8053)·API(:8050)가 자식 프로세스로 함께 뜹니다(코드 해시가 같으면 재사용).
 Windows 는 `run.bat` 하나로 됩니다. 기동하면 판정 작업자가 밤사이 접수된 요청 3건(CP-1012·1013·1007)을 자동 처리해 서명 대기 상태로 시작합니다.
-같은 날 처음부터 다시 시연하려면 서버를 끄고 `data/state/<날짜>` 폴더를 지우세요. 실제 LLM 연결은 `.env` 없이 `GEMINI_API_KEY`/`OPENAI_API_KEY` 환경 변수로.
+같은 날 처음부터 다시 시연하려면 서버를 끄고 `data/state/<날짜>` 폴더를 지우세요. 실제 LLM 연결은 `.env` 없이 `OPENAI_API_KEY`(우선)/`GEMINI_API_KEY` 환경 변수로.
 
 ---
 
