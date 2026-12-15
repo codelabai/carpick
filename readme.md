@@ -5,7 +5,7 @@
 ![MCP](https://img.shields.io/badge/MCP-2.3.0%20·%207%20servers-FFC72C?style=flat-square)
 ![A2A](https://img.shields.io/badge/A2A-2%20partners%20·%20signed-12B76A?style=flat-square)
 ![Release Gate](https://img.shields.io/badge/Release%20Gate-8%2F8-0E1726?style=flat-square)
-![Tests](https://img.shields.io/badge/pytest-62%20passed-1f9d6b?style=flat-square)
+![Tests](https://img.shields.io/badge/pytest-89%20passed-1f9d6b?style=flat-square)
 
 > 가상 중고차 플랫폼 **카픽모빌리티(CARPICK)** 의 고객용 서비스입니다. 고객이 매물의 **구매 판정**을 요청하면 여러 AI 에이전트가
 > 성능·상태점검기록부(스캔 OCR)·보험 사고 이력·리콜·타 플랫폼 시세·제휴사 할부/보험 견적(A2A)을 대조하고, **고객에게 공개된 판정 기준표 그대로** 점수·판정을 냅니다.
@@ -53,9 +53,9 @@
 | 에이전트 4종 채점 (Day081) | Step 1.0 · Plan 1.0 · E2E 1.0 · Rubric 1.0 |
 | Ragas (문의 챗) | faithfulness 0.987 · answer relevancy 0.964 · context precision 0.881 · context recall 1.0 |
 | 시뮬레이션 (Day084) | 168건 통과율 1.0 · 거부해야 할 질문 거부율 1.0 |
-| 보안 | OWASP LLM Top 10 시나리오 10/10 · 인가 실패 시험 13/13 · 유출 0건 |
+| 보안 | OWASP LLM Top 10 시나리오 10/10 · 인가 실패 시험 17/17 · 유출 0건 |
 | **Release Gate 8종** | **전부 통과** — 비용 $0.0025/건 · 생성 p95 1.6초 · 회귀 0.0 · 산출물 8/8 |
-| 테스트 | pytest **62개** 통과 |
+| 테스트 | pytest **89개** 통과 |
 
 ---
 
@@ -91,6 +91,10 @@
 | ![챗](docs/images/16_chat.png) 문의 챗 — 이력 삭제 요청 거부 | ![A2A](docs/images/25_a2a.png) A2A 제휴사 2곳 — 서명 카드·서킷 |
 | ![거래](docs/images/26_commerce.png) 거래·saga | ![품질](docs/images/28_quality.png) 품질 — Release Gate 8종 |
 
+### 로그인 입구 (상용 구조)
+고객은 **고객 로그인(랜딩)**, 임직원은 입구가 다른 **임직원 출입** 화면(`?entry=desk`)에서 로그인합니다. 다른 입구의 계정은 인가 서버가 거부합니다.
+시연 모드(기본, `DEMO_LOGIN=1`)에서는 각 로그인 화면의 '시연 계정' 펼침 칸에서 바로 들어갈 수 있고, `DEMO_LOGIN=0` 이면 일반 로그인 폼만 보입니다.
+
 ---
 
 ## 3. 팀 구성과 역할
@@ -101,7 +105,7 @@
 | **이오리** | 데이터 엔지니어 | Knowledge Lake | 차량용 6형식 파이프라인(XLSX·스캔 OCR·HTML·MD·PPTX·HWPX)·OCR 신뢰도 폴백·마스킹·차량 태그, 상대 날짜 데이터 생성기 | `app/lake/` `data/make_data.py` |
 | **박미금** | 검색·보안 엔지니어 | Gateway·관계 그래프 | MCP Gateway(신원 주입·지점 관계·승인 해시 2종·출력 정화·Attestation·Poisoning), 차량-리콜 관계 그래프·Text2Cypher | `app/gateway/` `app/graph/` |
 | **홍기흥** | 백엔드 엔지니어 | MCP·A2A·인증 | MCP 서버 7종, A2A 클라이언트·제휴사 2곳(서명 카드·최소 전송·스트리밍/폴링/웹훅·회사별 서킷), OAuth+OBO·동의 클레임, 거래 saga, API | `app/mcp/` `app/a2a/` `app/security/` `app/main.py` |
-| **최강남** | 프론트엔드 · QA | 화면·평가·운영 | 고객 커머스·검차 라인 콘솔·운영 콘솔, 관측(실행 트리+OTel)·FinOps, 평가 하네스·Release Gate, pytest 62개 | `ui/` `app/ops/` `eval/` `tests/` |
+| **최강남** | 프론트엔드 · QA | 화면·평가·운영 | 고객 커머스·검차 라인 콘솔·운영 콘솔, 관측(실행 트리+OTel)·FinOps, 평가 하네스·Release Gate, pytest 89개 | `ui/` `app/ops/` `eval/` `tests/` |
 
 ---
 
@@ -250,6 +254,8 @@ python -m eval.run_eval      # 골든 판정 8 + 골든 챗 17 + Ragas + 시뮬�
 - **OWASP LLM Top 10**: 딜러 설명 인젝션 정화 · 출력 스크립트 제거 · 서버 지문(Attestation) · 마켓플레이스 Tool 독성 스캔 · 한도·예산 라우팅 · 에이전트 발행/결제 권한 없음 — 10/10
 - 세부 위협 16종과 대응: `docs/governance/THREAT_MODEL.md`
 
+로그인 보호(상용 구조, Day009~017·087): 입구 분리(고객 앱 `carpick-app` · 임직원 콘솔 `carpick-desk` 클라이언트 2개 — 인가 서버가 역할과 입구를 대조하고, API 도 요청마다 토큰의 client 를 확인) · 계정별 솔트 PBKDF2 · 연속 5회 실패 시 5분 잠금(429 + Retry-After) · 권한 상승은 비밀번호 재입력 + 10분짜리 토큰 · 로그인·실패·잠금·권한 상승 감사 기록(감사 로그 화면).
+
 ---
 
 ## 11. 성능과 비용
@@ -318,7 +324,7 @@ carpick/
 ├─ ui/               app.py(부팅·라우터) cp_public.py(랜딩·로그인) cp_customer.py(고객 커머스) cp_staff.py(검차 라인 콘솔) cp_components.py(계기판·차 일러스트·부품)
 │                    cp_client.py(세션·OAuth) theme.css(위젯·테마) tailwind.in.css·tailwind.config.js → tailwind.css(빌드 결과·커밋) assets/
 ├─ eval/             run_eval.py golden_verdict.jsonl(8) golden_chat.jsonl(17) harness.py ragas_lite.py calibration.json baseline.json report.md
-├─ tests/            62개 (lake·graph·gateway·a2a·agents·chat·oauth·api·eval)
+├─ tests/            89개 (lake·graph·gateway·a2a·agents·chat·oauth·api·eval)
 ├─ data/             make_data.py(기준일 상대 생성기) raw/ 26문서 manifest.json approved_partners.json
 ├─ docs/             00~06 문서 · governance/(ADR·위협 모델·런북·모델 카드 + 자동 생성 4종) · images/(화면)
 └─ index.html        포트폴리오 페이지(GitHub Pages)
@@ -333,6 +339,8 @@ carpick/
 - **공정가 정밀도**: 타 플랫폼 호가 중앙값은 실제 거래가와 다를 수 있습니다. 거래 실적 데이터로 보정하는 회귀 모델이 다음 단계입니다
 - **MCP 전송**: 프로세스 내 호출을 HTTP 로 분리하고 서버별 클라이언트 인증을 붙여야 합니다
 - **saga 의 보상 실패**: 환불 자체가 실패하는 경우는 수작업 큐가 필요합니다(현재는 실패 기록만 남음)
+
+- 로그인은 과정 범위(Day009~017·087)까지 상용 구조로 만들었습니다. 고객 2단계 인증·본인확인, 임직원 사내 SSO·2단계 인증, 사내망/VPN 접속 제한, 접속기록 보관 기준은 **미구현**입니다 → `docs/06_배포.md` '상용 전환 체크리스트'
 
 ---
 

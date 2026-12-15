@@ -8,7 +8,7 @@ import datetime as dt
 
 import streamlit as st
 
-from cp_client import api, get, logout, ss, step_up
+from cp_client import DEMO, DEMO_PASSWORD, api, get, logout, ss, step_up
 from cp_components import (STATUS_TONE, avatar, brand, card, checklist, esc, hbars, icon, kdate, kpi, kpis, kv, nav_icons, page_head, pill, plate,
                            ref_table, report, show, stagebar, tbl, timeline, verdict_pill, waterfall)
 
@@ -233,8 +233,7 @@ def page_audit(page: str) -> None:
     if r.status_code == 403:
         show(card(f"{pill('403 insufficient_scope', 'red')} 권한이 더 필요합니다",
                   f"<div class='code'>WWW-Authenticate: {esc(r.headers.get('www-authenticate', ''))}</div>", "fa-lock"))
-        if st.button("권한 상승 요청 (audit:read)", type="primary", icon=":material/key:"):
-            step_up()
+        stepup_form("audit:read", "audit")
         return
     a = r.json()
     show(card("결정 기록", tbl(["시각", "실행", "매물", "단계", "동작", "누가", "메모"], [
@@ -244,7 +243,19 @@ def page_audit(page: str) -> None:
         [dt.datetime.fromtimestamp(x["ts"]).strftime("%m-%d %H:%M"), f"<code>{esc(x['run_id'])}</code>", esc(x["customer_id"]), esc(x["provider"]), esc(x["purpose"]),
          f"<span class='text-sub'>{esc(', '.join(x['fields']))}</span>", pill(x["status"], "green" if x["status"] == "completed" else "red")] for x in a["sharing"][:40]]),
         "fa-share-nodes"))
+    auth_table(a.get("auth", [])[:60])
     audit_table(a["gateway"][:60])
+
+
+AUTH_EVENT = {"login": ("로그인", "green"), "step_up": ("권한 상승", "violet"), "login_failed": ("실패", "amber"),
+              "login_locked": ("잠금 중 시도", "red"), "login_wrong_entry": ("다른 입구", "red")}
+
+
+def auth_table(rows: list[dict]) -> None:
+    """인가 서버가 남긴 로그인·권한 상승 기록(비밀번호·토큰은 남기지 않는다)."""
+    show(card("로그인 · 권한 상승 기록", tbl(["시각", "아이디", "이벤트", "로그인 창", "내용"], [
+        [esc(x["ts"]), esc(x["user"]), pill(*AUTH_EVENT.get(x["event"], (x["event"], "gray"))), f"<code>{esc(x.get('client', ''))}</code>",
+         esc(x.get("scope", "")) + (pill("이번 실패로 잠김", "red") if x.get("locked") else "")] for x in rows]), "fa-key"))
 
 
 def audit_table(rows: list[dict]) -> None:
@@ -357,9 +368,17 @@ def stepup_box() -> None:
     if ss.get("need_stepup"):
         show(f"<div class='rounded-xl bg-stop-soft px-3 py-2 text-[.8rem] text-stop-dark'>{pill('403 insufficient_scope', 'red')} "
              "장애 주입·전환은 로그인 때 받지 않은 ops:admin 권한이 필요합니다</div>")
-        if st.button("권한 상승 요청 (ops:admin)", key="stepup_btn", type="primary", icon=":material/key:"):
+        stepup_form("ops:admin", "ops")
+
+
+def stepup_form(scope: str, key: str) -> None:
+    """권한 상승은 비밀번호를 다시 입력받는다(Day016) — 로그인해 둔 화면을 다른 사람이 쓰더라도 민감 권한은 받지 못하게."""
+    with st.form(f"stepup_{key}"):
+        pw = st.text_input(f"비밀번호 다시 입력 — {scope} 권한 상승(10분 유효)", type="password",
+                           placeholder=f"시연 모드 비밀번호 {DEMO_PASSWORD}" if DEMO else "")
+        if st.form_submit_button(f"권한 상승 ({scope})", type="primary", icon=":material/key:") and step_up(pw):
             ss["need_stepup"] = False
-            step_up()
+            st.rerun()
 
 
 A2A_MODES = {"stream": "스트리밍(SSE)", "poll": "폴링", "webhook": "웹훅(HMAC)"}

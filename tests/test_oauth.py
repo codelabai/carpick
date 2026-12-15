@@ -13,10 +13,10 @@ def test_pkce_code_once_and_id_token(as_client):
     v, r, t = pkce_flow(as_client, "gaon", SCOPES["customer"], nonce="n-9")
     assert t.status_code == 200
     jwks = as_client.get("/jwks.json").json()
-    assert validate_id_token(t.json()["id_token"], jwks, aserver.ISSUER, aserver.CLIENT_ID, "n-9")["name"] == "문가온"
+    assert validate_id_token(t.json()["id_token"], jwks, aserver.ISSUER, aserver.APP_CLIENT, "n-9")["name"] == "문가온"
     code = r.headers["location"].split("code=")[1].split("&")[0]
     again = as_client.post("/token", data={"grant_type": "authorization_code", "code": code, "redirect_uri": aserver.REDIRECT,
-                                           "client_id": aserver.CLIENT_ID, "code_verifier": v, "resource": aserver.RESOURCE})
+                                           "client_id": aserver.APP_CLIENT, "code_verifier": v, "resource": aserver.RESOURCE})
     assert again.status_code == 400                                                   # 코드는 1회용
 
 
@@ -63,3 +63,72 @@ def test_service_token_for_worker(as_client):
     assert r.status_code == 200 and r.json()["scope"] == "ops:read run:create"
     bad = as_client.post("/token", data={"grant_type": "client_credentials", "client_id": "carpick-worker", "client_secret": "x"})
     assert bad.status_code == 401
+
+
+# ---------------------------------------------------------------- 상용형 로그인 보호 (Day010 제한 · Day012·013 입구 분리 · Day016 step-up · Day087)
+import pytest  # noqa: E402
+
+
+@pytest.fixture()
+def fresh_fails():
+    aserver.FAILS.clear()
+    yield
+    aserver.FAILS.clear()
+
+
+def test_entry_binding_customer_app_vs_desk(as_client, fresh_fails):
+    """고객은 고객 앱으로만, 임직원은 임직원 콘솔로만 로그인한다(비밀번호가 맞아도 거부)."""
+    _, r, _ = pkce_flow(as_client, "kim.appr", "", client_id=aserver.APP_CLIENT)
+    assert r.status_code == 403 and r.json()["detail"]["error"] == "access_denied"
+    _, r, _ = pkce_flow(as_client, "gaon", "", client_id=aserver.DESK_CLIENT)
+    assert r.status_code == 403
+    _, r, t = pkce_flow(as_client, "gaon", "")
+    assert r.status_code == 302 and t.status_code == 200
+
+
+def test_lockout_after_repeated_failures(as_client, fresh_fails):
+    n = aserver.settings.login_max_fails
+    for _ in range(n - 1):
+        _, r, _ = pkce_flow(as_client, "hong.appr", "", password="wrong")
+        assert r.status_code == 401
+    _, r, _ = pkce_flow(as_client, "hong.appr", "", password="wrong")
+    assert r.status_code == 429 and int(r.headers["retry-after"]) > 0       # n 번째 실패에서 잠긴다
+    _, r, _ = pkce_flow(as_client, "hong.appr", "")                           # 잠긴 동안은 맞는 비밀번호도 거부
+    assert r.status_code == 429
+    aserver.FAILS["hong.appr"]["until"] = 0                                    # 잠금 시간이 지나면
+    _, r, _ = pkce_flow(as_client, "hong.appr", "")
+    assert r.status_code == 302
+
+
+def test_success_resets_failure_count(as_client, fresh_fails):
+    for _ in range(aserver.settings.login_max_fails - 1):
+        pkce_flow(as_client, "kim.appr", "", password="wrong")
+    _, r, _ = pkce_flow(as_client, "kim.appr", "")
+    assert r.status_code == 302 and "kim.appr" not in aserver.FAILS
+    _, r, _ = pkce_flow(as_client, "kim.appr", "", password="wrong")
+    assert r.status_code == 401                                              # 다시 1회부터 센다
+
+
+def test_empty_scope_gets_role_default_without_step_up(as_client, fresh_fails):
+    _, r, t = pkce_flow(as_client, "park.qa", "")
+    assert t.status_code == 200
+    got = set(t.json()["scope"].split())
+    assert got == set(aserver.DEFAULT_SCOPE[aserver.USERS["park.qa"]["role"]]) and not got & aserver.STEP_UP
+
+
+def test_step_up_token_is_short_lived_and_audited(as_client, fresh_fails):
+    _, r, t = pkce_flow(as_client, "choi.ops", SCOPES["ops"] + " ops:admin")
+    assert t.status_code == 200 and t.json()["expires_in"] == aserver.STEPUP_TTL
+    c = jwt.decode(t.json()["access_token"], options={"verify_signature": False})
+    assert c["exp"] - c["iat"] == aserver.STEPUP_TTL and "ops:admin" in c["scope"].split()
+    pkce_flow(as_client, "park.qa", "", password="wrong")
+    events = [(a["event"], a["user"]) for a in aserver.recent_audit(20)]
+    assert ("step_up", "choi.ops") in events and ("login_failed", "park.qa") in events
+    assert all("password" not in a for a in aserver.recent_audit(20))
+
+
+def test_api_rejects_token_issued_to_other_entry(client, auth):
+    u = aserver.USERS["kim.appr"]
+    wrong = aserver.issue_token({"username": "kim.appr", **u}, aserver.APP_CLIENT, SCOPES[u["role"]])
+    assert client.get("/runs", headers={"Authorization": f"Bearer {wrong}"}).status_code == 401
+    assert client.get("/runs", headers=auth("kim.appr")).status_code == 200

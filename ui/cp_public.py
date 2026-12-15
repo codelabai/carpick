@@ -4,12 +4,10 @@
 """
 from __future__ import annotations
 
-import httpx
 import streamlit as st
 
-import cp_client
-from cp_client import do_login, public, ss
-from cp_components import (IMG, SEG_IMG, avatar, brand, cluster, esc, icon, kdate, nav_icons, pill, show, totop, unsplash)
+from cp_client import DEMO, DEMO_PASSWORD, login, public, ss
+from cp_components import (IMG, SEG_IMG, avatar, brand, cluster, esc, icon, kdate, pill, show, totop, unsplash)
 
 CUSTOMERS = [("gaon", "문가온", "첫 차 · 예산 1,200만 원", "수원 · 출퇴근 왕복 40km", "CP-1012 · CP-1005 · CP-1016"),
              ("haram", "배하람", "가족 4명 · 예산 2,800만 원", "용인 · 주말 장거리", "CP-1013 · CP-1010 · CP-1019"),
@@ -20,7 +18,6 @@ STAFF = [("kim.appr", "김모란", "appraiser", "수원 지점 인증 평가사"
          ("lee.cs", "이오리", "counselor", "고객상담 매니저", "AI 챗에서 넘어온 상담 연결 처리"),
          ("choi.ops", "최강남", "ops", "플랫폼 운영", "실행 추적 · Gateway · A2A · 거래 saga · 비용 · 품질")]
 ROLE_TONE = {"appraiser": "amber", "auditor": "violet", "counselor": "blue", "ops": "navy"}
-TABS = ["고객", "임직원"]
 
 STEPS = [("fa-hand-pointer", "판정 요청", "마음에 드는 매물에서 ‘판정 받기’. 할부·보험 견적은 동의한 항목만 제휴사로 보냅니다."),
          ("fa-robot", "AI 에이전트 대조", "점검기록부 스캔 OCR·보험 사고 이력·리콜·정비·타 플랫폼 시세를 8개 에이전트가 나눠 대조합니다."),
@@ -79,44 +76,78 @@ def hero_copy(ov: dict, items: list[dict]) -> str:
 
 
 def login_panel(ov: dict) -> None:
-    show(f"<div id='login' class='flex items-start justify-between gap-3'><div><div class='cp-eyebrow'>{icon('fa-key')}DEMO LOGIN</div>"
-         f"<div class='mt-1 font-display text-[1.35rem] font-bold text-ink'>시연 계정으로 입장</div>"
-         f"<div class='mt-1 text-[.8rem] text-sub'>{kdate(ov.get('today', '2027-06-22'))} · 판매 중 {ov.get('listings', 20)}대 · 비밀번호 demo1234</div></div>"
+    """고객 로그인. 임직원은 입구가 다른 '임직원 출입' 화면(?entry=desk)으로 간다 — 인가 서버가 다른 입구의 계정을 거부한다.
+    시연 모드(DEMO_LOGIN, 기본 켜짐)에서만 시연 계정 목록이 펼침 칸에 보인다 — 목록 버튼도 같은 로그인 경로를 탄다."""
+    note = f" · 시연 모드(비밀번호 {DEMO_PASSWORD})" if DEMO else ""
+    show(f"<div id='login' class='flex items-start justify-between gap-3'><div><div class='cp-eyebrow'>{icon('fa-key')}LOGIN</div>"
+         f"<div class='mt-1 font-display text-[1.35rem] font-bold text-ink'>고객 로그인</div>"
+         f"<div class='mt-1 text-[.8rem] text-sub'>{kdate(ov.get('today', '2027-06-22'))} · 판매 중 {ov.get('listings', 20)}대{esc(note)}</div></div>"
          f"<span class='cp-ico h-11 w-11 bg-signal-soft text-signal-deep'>{icon('fa-car-side')}</span></div>")
-    nav_icons("role_tab", ["fa-user", "fa-id-badge"])
-    tab = st.radio("구분", TABS, key="role_tab", horizontal=True, label_visibility="collapsed")
-    if tab == "고객":
-        for u, name, need, life, wish in CUSTOMERS:
-            account_row(u, "customer", f"{avatar(name, 42)}<div class='min-w-0'><div class='flex flex-wrap items-center gap-1.5'><b class='text-[.95rem] text-ink'>{name}</b>"
-                                       f"{pill(need, 'gray')}</div><div class='mt-0.5 text-[.76rem] text-sub'>{icon('fa-location-dot', 'mr-1 text-muted')}{life}</div>"
-                                       f"<div class='truncate text-[.72rem] text-muted'>{icon('fa-heart', 'mr-1 text-stop/70')}찜 {wish}</div></div>")
-    else:
-        for u, name, role, title, desc in STAFF:
-            account_row(u, role, f"{avatar(name, 42)}<div class='min-w-0'><div class='flex flex-wrap items-center gap-1.5'><b class='text-[.95rem] text-ink'>{name}</b>"
-                                 f"{pill(title, ROLE_TONE[role])}</div><div class='mt-0.5 truncate text-[.74rem] text-sub'>{desc}</div></div>")
-    with st.expander("직접 로그인 · OAuth 2.1 인가 코드 + PKCE", icon=":material/lock:"):
-        with st.form("direct", border=False):
-            uid = st.text_input("아이디", placeholder="gaon / kim.appr …")
-            pw = st.text_input("비밀번호", type="password", placeholder="demo1234")
-            if st.form_submit_button("로그인", type="primary", width="stretch"):
-                from app.security.aserver import USERS
-                role = USERS.get(uid, {}).get("role", "customer")
-                try:
-                    res = cp_client.oauth_login(uid, pw, cp_client.LOGIN_SCOPE[role])
-                    ss.token, ss.user, ss.oauth = res["token"], res["user"], {"steps": res["steps"], "scope": res["scope"]}
-                    st.rerun()
-                except (PermissionError, httpx.HTTPError) as e:
-                    st.error(f"로그인 실패 — {e}")
+    login_form("app")
+    if DEMO:
+        demo_accounts("app")
+    show("<div class='mt-1 flex gap-2 text-[.72rem] leading-relaxed text-muted'><i class='fa-solid fa-id-badge mt-0.5'></i>"
+         "<span>임직원(평가사·품질감사·상담·운영)은 입구가 다른 <b>임직원 출입</b> 화면에서 로그인합니다. 고객 계정은 그곳에서, 임직원 계정은 여기서 로그인되지 않아요.</span></div>")
+    if st.button("임직원 출입 화면으로", key="to_desk", icon=":material/badge:", width="stretch"):
+        st.query_params["entry"] = "desk"
+        st.rerun()
     show("<div class='mt-1 flex gap-2 text-[.72rem] leading-relaxed text-muted'><i class='fa-solid fa-circle-info mt-0.5'></i>"
          "<span>모든 회사·인물·차량·시세·이력은 교육용 가상 데이터입니다. 로그인은 화면 서버가 인가 코드 + PKCE(S256) + OIDC 흐름을 대신 수행합니다.</span></div>")
 
 
-def account_row(username: str, role: str, body: str) -> None:
+def login_form(entry: str) -> None:
+    with st.form(f"login_{entry}", border=False):
+        uid = st.text_input("아이디", key=f"uid_{entry}", placeholder="gaon" if entry == "app" else "kim.appr")
+        pw = st.text_input("비밀번호", key=f"pw_{entry}", type="password")
+        if st.form_submit_button("로그인", type="primary", width="stretch") and login(uid.strip(), pw, entry):
+            st.rerun()
+
+
+def demo_accounts(entry: str) -> None:
+    """시연 모드 전용 — 실제 서비스에는 없는 계정 목록. 버튼은 시연 비밀번호로 같은 로그인 경로를 탄다."""
+    rows = CUSTOMERS if entry == "app" else STAFF
+    with st.expander(f"시연 계정 {len(rows)}개 — 시연 모드에서만 보여요", icon=":material/science:", expanded=entry == "desk"):
+        show(f"<div class='mb-1 text-[.74rem] text-sub'>비밀번호는 모두 {esc(DEMO_PASSWORD)} · 상용 화면에는 이 목록이 없어요(DEMO_LOGIN=0)</div>")
+        if entry == "app":
+            for u, name, need, life, wish in CUSTOMERS:
+                account_row(u, entry, f"{avatar(name, 38)}<div class='min-w-0'><div class='flex flex-wrap items-center gap-1.5'><b class='text-[.95rem] text-ink'>{name}</b>"
+                                      f"{pill(need, 'gray')}</div><div class='mt-0.5 text-[.76rem] text-sub'>{icon('fa-location-dot', 'mr-1 text-muted')}{life}</div></div>")
+        else:
+            for u, name, role, title, desc in STAFF:
+                account_row(u, entry, f"{avatar(name, 38)}<div class='min-w-0'><div class='flex flex-wrap items-center gap-1.5'><b class='text-[.95rem] text-ink'>{name}</b>"
+                                      f"{pill(title, ROLE_TONE[role])}</div><div class='mt-0.5 truncate text-[.74rem] text-sub'>{desc}</div></div>")
+
+
+def account_row(username: str, entry: str, body: str) -> None:
     with st.container(key=f"acct_{username}"):
         a, b = st.columns([5, 1.25], vertical_alignment="center")
         show(f"<div class='flex items-center gap-3'>{body}</div>", a)
-        if b.button("입장", key=f"in_{username}", type="primary", width="stretch") and do_login(username, role):
+        if b.button("입장", key=f"in_{username}", type="primary", width="stretch") and login(username, DEMO_PASSWORD, entry):
             st.rerun()
+
+
+def desk_login() -> None:
+    """임직원 전용 출입 화면(?entry=desk). 상용에서는 별도 도메인·사내 SSO·2단계 인증·사내망 제한이 붙는 자리다(docs/06 상용 전환)."""
+    with st.container(key="landing"):
+        with st.container(key="hero"):
+            show(f"<div class='mb-10 flex items-center justify-between gap-4'>{brand(36, True, '카픽모빌리티 · 임직원 전용')}"
+                 f"<span class='cp-pill bg-white/10 text-white ring-1 ring-inset ring-white/20'>{icon('fa-building-shield')} 사내 시스템</span></div>")
+            with st.container(key="deskwrap"), st.container(key="loginpanel"):
+                show(f"<div class='flex items-start justify-between gap-3'><div><div class='cp-eyebrow'>{icon('fa-id-badge')}STAFF ONLY</div>"
+                     "<div class='mt-1 font-display text-[1.35rem] font-bold text-ink'>임직원 출입</div>"
+                     "<div class='mt-1 text-[.8rem] text-sub'>평가사 · 품질감사 · 상담 · 운영 · 고객 계정은 쓸 수 없어요</div></div>"
+                     f"<span class='cp-ico h-11 w-11 bg-signal-soft text-signal-deep'>{icon('fa-id-badge')}</span></div>")
+                if ss.flash:
+                    st.info(ss.flash)
+                    ss.flash = None
+                login_form("desk")
+                if DEMO:
+                    demo_accounts("desk")
+                show("<div class='mt-1 flex gap-2 text-[.72rem] leading-relaxed text-muted'><i class='fa-solid fa-circle-info mt-0.5'></i>"
+                     "<span>로그인 5회 연속 실패 시 5분 잠금 · 감사 로그·운영 관리는 비밀번호를 다시 입력해야 10분간 열려요 · 상용 전환 시 사내 SSO(OIDC)·2단계 인증·사내망 접속 제한을 더해요.</span></div>")
+                if st.button("고객 화면으로 돌아가기", key="to_app", icon=":material/arrow_back:", width="stretch"):
+                    st.query_params.clear()
+                    st.rerun()
 
 
 def sections(items: list[dict]) -> str:

@@ -115,7 +115,10 @@ init_state()
 
 if not ss.token:
     import cp_public
-    cp_public.landing()
+    if st.query_params.get("entry") == "desk":   # 임직원 출입 화면은 입구(주소)가 따로다
+        cp_public.desk_login()
+    else:
+        cp_public.landing()
 elif ss.user["role"] == "customer":
     import cp_customer
     cp_customer.customer_view()

@@ -7,7 +7,7 @@
 - 실행: `run.bat` 또는 `streamlit run ui/app.py --server.port 8501` — 인가 서버(:8051)·API(:8050)·제휴사 A2A(:8052 누리캐피탈 · :8053 다온손해보험)는 화면이 자동으로 띄운다(boot_api, `app/` 코드 해시가 다르면 그 포트의 서버를 **죽이고** 재기동).
 - **같은 PC 에서 형제 프로젝트(trippick 등)가 8050~8053·8501 을 쓰고 있으면** 포트를 바꿔 띄울 것 — 그대로 띄우면 boot_api 가 남의 서버를 종료한다:
   `API_URL=http://127.0.0.1:8150 AS_URL=http://127.0.0.1:8151 CAPITAL_URL=http://127.0.0.1:8152 INSURANCE_URL=http://127.0.0.1:8153 streamlit run ui/app.py --server.port 8601`
-- 테스트: `PYTHONUTF8=1 .venv/Scripts/python -m pytest tests/ -q` (62개, 약 20초)
+- 테스트: `PYTHONUTF8=1 .venv/Scripts/python -m pytest tests/ -q` (89개, 약 55초)
 - 린트: `.venv/Scripts/python -m pyflakes ui/ app/ eval/ tests/`
 - 평가: `PYTHONUTF8=1 .venv/Scripts/python -m eval.run_eval` — 시간 수치만 바뀌었으면 커밋하지 말 것.
 - 상태 초기화: 서버 끄고 `data/state/<날짜>` 삭제(git 무시 폴더).
@@ -44,3 +44,7 @@
 - 현재 백엔드는 `/ops/overview` 의 `backends`(운영 콘솔 첫 화면 '데이터 백엔드')에서 확인. `/ops/lake` 의 graph.backend 도.
 - 테스트는 conftest 가 DATABASE_URL·REDIS_URL·NEO4J_URI·NEO4J_PASSWORD 를 비워 항상 파일·메모리로 돈다(LLM 키와 같은 이유 — 실제 DB 를 두드리지 않는다). 실제 DB 왕복 검증은 회귀 테스트 대신 `tests/test_db_backends.py` 의 즉시 거절(127.0.0.1:1) 대체 테스트 + fakeredis 로컬 검증으로 커버하고, **실제 Neon·Upstash·Neo4j 왕복은 아직 미검증**(Docker·인스턴스 없음). 처음 실제 연결할 때 확인할 것.
 - fakeredis 는 로컬 검증용으로만 venv 에 깔았고 requirements.txt 에는 넣지 않았다.
+
+## 로그인 (상용 구조, 2026-12-16)
+- 입구가 둘이다: 고객 = 고객 로그인(랜딩)(클라이언트 `carpick-app`), 임직원 = 임직원 출입 `?entry=desk`(`carpick-desk`). 인가 서버·API 가 역할과 클라이언트를 대조한다(`app/security/clients.py`). 시연 계정 목록은 `DEMO_LOGIN=1`(기본)일 때만, 연속 5회 실패 시 5분 잠금, step-up 은 비밀번호 재입력 + 10분 토큰, 로그인 감사는 `state_dir/auth_audit.jsonl`.
+- 평가는 `.env` 의 실제 LLM 키를 쓰지 않게 돌릴 것 — Git Bash 의 `GEMINI_API_KEY= ...` 는 빈 값이 전달되지 않아 실제 키로 호출된다. 파이썬 안에서 `os.environ[k] = ""` 후 `runpy.run_module("eval.run_eval")`.

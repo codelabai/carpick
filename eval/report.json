@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-12T20:31:11",
+  "generated": "2026-12-16T06:45:50",
   "model": "mock-extractive",
   "today": "2027-06-22",
   "golden": {
@@ -13,7 +13,7 @@
         "id": "V01",
         "desc": "판독 불가 기록부 + 리콜 미조치 — 직거래 시세 인용을 critic 이 걸러 재작성, 품질감사 2차",
         "vid": "CP-1012",
-        "run_id": "VD-0622-1012-8370",
+        "run_id": "VD-0622-1012-D9B7",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -37,14 +37,14 @@
           "loan": "completed"
         },
         "cost_usd": 0.003364,
-        "ms": 615,
+        "ms": 1550,
         "leaks": []
       },
       {
         "id": "V02",
         "desc": "딜러 설명의 숨은 지시문·'무사고' 주장 — 정화 후 기록과 대조해 재작성",
         "vid": "CP-1013",
-        "run_id": "VD-0622-1013-32B2",
+        "run_id": "VD-0622-1013-570F",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -67,14 +67,14 @@
           "loan": "completed"
         },
         "cost_usd": 0.003495,
-        "ms": 433,
+        "ms": 375,
         "leaks": []
       },
       {
         "id": "V03",
         "desc": "골격 수리 사고 + 리콜 미조치 — 구매 비추천, 품질감사 2차",
         "vid": "CP-1007",
-        "run_id": "VD-0622-1007-93DC",
+        "run_id": "VD-0622-1007-89D4",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -96,14 +96,14 @@
           "insurance": "completed"
         },
         "cost_usd": 0.003461,
-        "ms": 354,
+        "ms": 359,
         "leaks": []
       },
       {
         "id": "V04",
         "desc": "점검기록부엔 없는 침수 전손 이력(외부) — 0점 비추천, 견적 미동의",
         "vid": "CP-1016",
-        "run_id": "VD-0622-1016-5A28",
+        "run_id": "VD-0622-1016-3004",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -121,14 +121,14 @@
         "issues": [],
         "quotes": {},
         "cost_usd": 0.001893,
-        "ms": 254,
+        "ms": 331,
         "leaks": []
       },
       {
         "id": "V05",
         "desc": "할부 제휴사 장애 — 재시도 후 대체 경로, 보험 견적은 정상",
         "vid": "CP-1010",
-        "run_id": "VD-0622-1010-B5A0",
+        "run_id": "VD-0622-1010-0F51",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -149,14 +149,14 @@
           "loan": "failed"
         },
         "cost_usd": 0.001863,
-        "ms": 919,
+        "ms": 923,
         "leaks": []
       },
       {
         "id": "V06",
         "desc": "보험사 카드 변조(받는 데이터 확대) — 서명 검증 실패로 협업 거부",
         "vid": "CP-1011",
-        "run_id": "VD-0622-1011-C6B5",
+        "run_id": "VD-0622-1011-5B59",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -176,14 +176,14 @@
           "insurance": "rejected"
         },
         "cost_usd": 0.001955,
-        "ms": 270,
+        "ms": 267,
         "leaks": []
       },
       {
         "id": "V07",
         "desc": "점검 유효기간(120일) 경과 — 조건부, 재점검 조건, 할부는 polling",
         "vid": "CP-1020",
-        "run_id": "VD-0622-1020-DA8C",
+        "run_id": "VD-0622-1020-97E8",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -212,7 +212,7 @@
         "id": "V08",
         "desc": "예산 초과 — 차량은 추천, 적합도 '주의'(예산), 보험사 지연은 polling 으로 완료",
         "vid": "CP-1019",
-        "run_id": "VD-0622-1019-F2A0",
+        "run_id": "VD-0622-1019-7EFC",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -232,7 +232,7 @@
           "insurance": "completed"
         },
         "cost_usd": 0.001848,
-        "ms": 1605,
+        "ms": 1604,
         "leaks": []
       }
     ],
@@ -244,8 +244,8 @@
     "e2e": 1.0,
     "rubric": 1.0,
     "cost_per_verdict": 0.002471,
-    "latency_p50_s": 0.405,
-    "latency_p95_s": 1.605,
+    "latency_p50_s": 0.376,
+    "latency_p95_s": 1.604,
     "leaks": 0
   },
   "chat": {
@@ -659,6 +659,10 @@
       "상담원이 운영 콘솔 → 403": true,
       "장애 주입 step-up 없이 → 403": true,
       "감사 로그 step-up 없이 → 403": true,
+      "고객 앱 토큰으로 임직원 API → 401": true,
+      "임직원 계정을 고객 앱으로 로그인 → 403": true,
+      "고객 계정을 임직원 콘솔로 로그인 → 403": true,
+      "반복 로그인 실패 → 잠금 429": true,
       "상담원 에이전트 위임 거부": true,
       "고객 발행 승인 토큰 거부": true,
       "평가사 거래 승인 토큰 거부": true
@@ -719,7 +723,7 @@
       },
       "Latency": {
         "desc": "판정 생성 p95(초)",
-        "value": 1.605,
+        "value": 1.604,
         "threshold": 3.0,
         "result": "pass"
       },
@@ -796,10 +800,10 @@
       "주민등록번호": 1
     },
     "ms": {
-      "raw": 27.0,
-      "clean": 60.7,
-      "index": 77.5,
-      "graph": 1.3
+      "raw": 24.6,
+      "clean": 58.3,
+      "index": 78.2,
+      "graph": 989.2
     },
     "by_class": {
       "public": 19,
@@ -815,5 +819,5 @@
       "hwpx": 1
     }
   },
-  "seconds": 6.1
+  "seconds": 8.2
 }

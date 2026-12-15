@@ -313,3 +313,5 @@ code{white-space:nowrap!important;font-family:"JetBrains Mono",Consolas,monospac
 .cp-top:focus-visible { outline: 3px solid #FFC72C; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .cp-top, .cp-top * { animation: none !important; transition: none !important; } }
 @media (max-width: 900px) { .cp-top { margin-left: auto; } }
+/* 임직원 출입 화면 — 로그인 카드를 가운데 고정 폭으로 */
+.st-key-deskwrap{max-width:560px;width:100%;margin:0 auto}
