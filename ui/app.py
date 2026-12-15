@@ -29,23 +29,26 @@ st.set_page_config(page_title="CARPICK · 사기 전에, 판정부터", page_ico
 
 from cp_client import API, AS_URL, CAPITAL_URL, INSURANCE_URL, init_state, ss  # noqa: E402
 from cp_components import load_assets  # noqa: E402
+from app.buildsig import code_hash  # noqa: E402
 
 load_assets()
 
 
 @st.cache_resource(show_spinner="검차 라인 서버를 준비하는 중… (처음 한 번만, 약 20초)")
-def boot_api() -> str:
-    """인가 서버·제휴사 2곳·API 가 없으면 uvicorn 자식 프로세스로 띄운다. /health 의 코드 해시가 같을 때만 기존 서버를 쓴다."""
+def boot_api(mine: str) -> str:
+    """인가 서버·제휴사 2곳·API 가 없으면 uvicorn 자식 프로세스로 띄운다. /health 의 코드 해시가 같을 때만 기존 서버를 쓴다.
+
+    코드 해시(mine)를 캐시 키로 받는다 — Streamlit Cloud 는 푸시를 받으면 프로세스를 재시작하지 않고 화면만 다시 그려서,
+    인자 없이 캐시하면 app/ 이 바뀌어도 옛 API 가 계속 돈다.
+    """
     import signal
     import subprocess
     import time
     from urllib.parse import urlparse
 
-    from app.buildsig import code_hash
     url = urlparse(API)
     if url.hostname not in ("localhost", "127.0.0.1") or os.getenv("CAR_NO_SPAWN"):
         return "external"
-    mine = code_hash(ROOT)
 
     def build_of(u: str) -> str | None:
         try:
@@ -107,7 +110,7 @@ def boot_api() -> str:
     return "failed"
 
 
-BOOT = boot_api()
+BOOT = boot_api(code_hash(ROOT))
 init_state()
 
 if not ss.token:

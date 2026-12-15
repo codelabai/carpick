@@ -30,6 +30,33 @@ def test_pg_sql_placeholder_translation():
     assert pg_sql("SELECT * FROM runs WHERE run_id=? AND status=?") == "SELECT * FROM runs WHERE run_id=%s AND status=%s"
 
 
+def test_checkpointer_falls_back_to_sqlite_when_postgres_unreachable():
+    from app.agents.runner import _make_checkpointer
+    assert type(_make_checkpointer(DEAD_PG)).__name__ == "SqliteSaver"     # 1번 포트는 즉시 거절 — 풀 대기 없이 대체
+
+
+def test_postgres_backends_recover_after_server_drops_connections(tmp_path):
+    """Neon 이 유휴 컴퓨트를 멈추며 연결을 끊은 뒤에도 원장·체크포인터가 다시 접속해야 한다.
+
+    pgserver(내장 PostgreSQL)가 설치된 환경에서만 실제 서버로 검사한다."""
+    import psycopg
+    pgserver = pytest.importorskip("pgserver")
+    from app.agents.runner import _make_checkpointer
+    srv = pgserver.get_server(tmp_path / "pg", cleanup_mode="stop")
+    uri = srv.get_uri()
+    st, saver = make_store(database_url=uri), _make_checkpointer(uri)
+    assert st.backend == "postgres" and type(saver).__name__ == "PostgresSaver"
+    cfg = {"configurable": {"thread_id": "VD-drop", "checkpoint_ns": ""}}
+    st.add_feedback("VD-drop", "gaon", "gaon", "thumbs", 1.0)          # user 는 PostgreSQL 예약어 — 스키마·INSERT 가 인용해야 한다
+    assert st.feedback()[0]["user"] == "gaon"
+    with psycopg.connect(uri, autocommit=True) as c:
+        c.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE pid <> pg_backend_pid() AND datname = current_database()")
+    assert saver.get_tuple(cfg) is None                     # 예전에는 OperationalError 가 영구히 났다
+    assert st.list(None, None) == [] and len(st.feedback()) == 1
+    saver.conn.close()
+    st.conn.close()
+
+
 # ------------------------------------------------------------------ Redis(Upstash) — 챗 캐시·대화 상태
 def test_chat_stores_default_to_memory_without_redis_url():
     cache, history = make_chat_stores(redis_url="")
