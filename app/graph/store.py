@@ -17,7 +17,7 @@ from pydantic import ValidationError
 from ..config import settings
 from ..domain import CLASS_RANK, find_models, find_parts, find_recalls, find_vehicles
 from .extract import extract
-from .schema import LABELS, Edge, Node
+from .schema import Edge, Node
 
 log = logging.getLogger(__name__)
 
@@ -120,9 +120,10 @@ class Neo4jGraph(KnowledgeGraph):
     Text2Cypher 질의는 cypher.run() 이 Neo4j 에 보낸다(실패하면 그 질의만 인메모리 실행기로 대체)."""
     backend = "neo4j"
 
-    def __init__(self, driver):
+    def __init__(self, driver, scope: str = "carpick"):
         super().__init__()
         self.neo4j_driver = driver
+        self.neo4j_scope = scope
 
 
 def _connect_neo4j(uri: str, user: str, password: str, timeout: float = 5.0):
@@ -132,22 +133,24 @@ def _connect_neo4j(uri: str, user: str, password: str, timeout: float = 5.0):
     return driver
 
 
-def _sync_neo4j(driver, g: KnowledgeGraph) -> None:
-    """그래프를 Neo4j 에 새로 싣는다. 노드는 nid(Label:key) 속성을, 관계는 evidence·cls(근거 청크 등급) 속성을 가진다.
+def _sync_neo4j(driver, g: KnowledgeGraph, scope: str = "carpick") -> None:
+    """그래프를 자기 scope 안에 새로 싣는다. 노드는 nid(Label:key)·scope 속성을, 관계는 evidence·cls(근거 청크 등급)·scope 속성을 가진다.
 
-    데모 데이터는 기준일마다 다시 만들어지므로 우리 라벨의 노드·관계는 지우고 다시 쓴다.
+    무료 AuraDB 인스턴스는 DB 가 하나라 여러 예시 프로젝트가 나눠 쓴다 — 지우는 것은 자기 scope 안에서만이다.
+    (carpick-rag 와 라벨·키가 같으므로 scope 없이 지우면 서로의 그래프를 없앤다.)
     라벨·관계 이름은 schema.py 의 고정 집합에서만 오므로 문자열 보간이 안전하다.
     """
     with driver.session() as s:
-        s.run("MATCH (n) WHERE any(l IN labels(n) WHERE l IN $labels) DETACH DELETE n", labels=sorted(LABELS)).consume()
+        s.run("MATCH ()-[r]->() WHERE r.scope = $scope DELETE r", scope=scope).consume()
+        s.run("MATCH (n) WHERE n.scope = $scope DELETE n", scope=scope).consume()
         for nid, n in g.nodes.items():
-            s.run(f"CREATE (x:{n['label']} $props)", props={"nid": nid, "key": n["key"], **n["props"]}).consume()
+            s.run(f"CREATE (x:{n['label']} $props)", props={"nid": nid, "key": n["key"], "scope": scope, **n["props"]}).consume()
         for e in g.edges:
             sl, _sk = e.src.split(":", 1)
             dl, _dk = e.dst.split(":", 1)
-            s.run(f"MATCH (a:{sl} {{nid: $src}}), (b:{dl} {{nid: $dst}}) "
-                  f"CREATE (a)-[:{e.type} {{evidence: $ev, cls: $cls}}]->(b)",
-                  src=e.src, dst=e.dst, ev=e.evidence, cls=g.visible.get(e.evidence, "restricted")).consume()
+            s.run(f"MATCH (a:{sl} {{nid: $src, scope: $scope}}), (b:{dl} {{nid: $dst, scope: $scope}}) "
+                  f"CREATE (a)-[:{e.type} {{evidence: $ev, cls: $cls, scope: $scope}}]->(b)",
+                  src=e.src, dst=e.dst, ev=e.evidence, cls=g.visible.get(e.evidence, "restricted"), scope=scope).consume()
 
 
 def build_graph(chunks) -> KnowledgeGraph:
@@ -169,8 +172,8 @@ def build_graph(chunks) -> KnowledgeGraph:
     if settings.neo4j_uri:
         try:
             driver = _connect_neo4j(settings.neo4j_uri, settings.neo4j_user, settings.neo4j_password)
-            _sync_neo4j(driver, g)
-            ng = Neo4jGraph(driver)
+            _sync_neo4j(driver, g, settings.neo4j_scope)
+            ng = Neo4jGraph(driver, settings.neo4j_scope)
             ng.nodes, ng.edges, ng.rejected, ng.visible = g.nodes, g.edges, g.rejected, g.visible
             log.info("관계 그래프: Neo4j(%s) — 노드 %d·관계 %d", settings.neo4j_uri.split("//")[-1].split(".")[0], len(g.nodes), len(g.edges))
             return ng

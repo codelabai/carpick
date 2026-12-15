@@ -39,6 +39,8 @@ class Settings:
     neo4j_uri: str = field(default_factory=lambda: _env("NEO4J_URI"))            # Neo4j(AuraDB) — 관계 그래프(Text2Cypher)
     neo4j_user: str = field(default_factory=lambda: _env("NEO4J_USER", "neo4j"))
     neo4j_password: str = field(default_factory=lambda: _env("NEO4J_PASSWORD"))
+    # 공유 AuraDB 에서 이 프로젝트 그래프를 가리는 scope (무료 인스턴스는 DB 가 하나라 프로젝트별로 나눠 쓴다)
+    neo4j_scope: str = field(default_factory=lambda: _env("NEO4J_SCOPE", "carpick"))
     as_url: str = field(default_factory=lambda: _env("AS_URL", "http://127.0.0.1:8051"))                 # 인가 서버
     capital_url: str = field(default_factory=lambda: _env("CAPITAL_URL", "http://127.0.0.1:8052"))       # 제휴사: 누리캐피탈(할부)
     insurance_url: str = field(default_factory=lambda: _env("INSURANCE_URL", "http://127.0.0.1:8053"))   # 제휴사: 다온손해보험(보험료)

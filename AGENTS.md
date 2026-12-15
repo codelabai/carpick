@@ -39,6 +39,7 @@
   - `DATABASE_URL` → 실행 원장·판정서·가계약·티켓·피드백(`PgStore` in `app/agents/store.py`) + LangGraph PostgresSaver 체크포인트(`app/agents/runner.py`). 없으면 app.sqlite·checkpoints.sqlite.
   - `REDIS_URL`(rediss:// TLS) → 챗 시맨틱 캐시·멀티턴 대화 상태(`RedisSemanticCache`·`RedisChatHistory` in `app/chat/service.py`). 없으면 프로세스 메모리. 캐시 put 은 반드시 LLM 다듬기 **뒤** — Redis 는 넣는 순간 직렬화된다.
   - `NEO4J_URI`·`NEO4J_USER`·`NEO4J_PASSWORD` → 관계 그래프를 Neo4j 에 적재하고 Text2Cypher 를 Neo4j 에서 실행(`Neo4jGraph` in `app/graph/store.py`, 변환·실행은 `app/graph/cypher.py` 의 `to_neo4j`·`run_neo4j`). 없으면 인메모리 실행기.
+- 노드·관계는 scope 속성(NEO4J_SCOPE 기본 carpick)을 달고 동기화·질의 모두 scope 안에서만 — 무료 AuraDB 1개를 6개 프로젝트가 나눠 쓴다(carpick-rag 와 라벨이 같아 scope 없으면 서로 지운다).
 - 권한 규칙은 양쪽 실행기가 같아야 한다: Neo4j 실행은 관계마다 `cls IN $allowed`(근거 청크 등급)를 WHERE 에 넣고, NOT 경로는 같은 필터의 EXISTS 서브쿼리로 바꾼다 — 바꾸면 인메모리 `edges_for(role)` 과 결과가 달라진다.
 - 현재 백엔드는 `/ops/overview` 의 `backends`(운영 콘솔 첫 화면 '데이터 백엔드')에서 확인. `/ops/lake` 의 graph.backend 도.
 - 테스트는 conftest 가 DATABASE_URL·REDIS_URL·NEO4J_URI·NEO4J_PASSWORD 를 비워 항상 파일·메모리로 돈다(LLM 키와 같은 이유 — 실제 DB 를 두드리지 않는다). 실제 DB 왕복 검증은 회귀 테스트 대신 `tests/test_db_backends.py` 의 즉시 거절(127.0.0.1:1) 대체 테스트 + fakeredis 로컬 검증으로 커버하고, **실제 Neon·Upstash·Neo4j 왕복은 아직 미검증**(Docker·인스턴스 없음). 처음 실제 연결할 때 확인할 것.

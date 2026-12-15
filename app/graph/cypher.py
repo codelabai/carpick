@@ -149,7 +149,7 @@ def run(graph: KnowledgeGraph, cypher: str, params: dict | None = None, role: st
     params = params or {}
     if getattr(graph, "neo4j_driver", None) is not None:
         try:
-            return run_neo4j(graph.neo4j_driver, cypher, params, role)
+            return run_neo4j(graph.neo4j_driver, cypher, params, role, getattr(graph, "neo4j_scope", "carpick"))
         except Exception as e:
             log.warning("Neo4j 질의 실패 — 이 질의만 인메모리 실행기로 대체합니다: %s", type(e).__name__)
     m = QUERY_RE.match(cypher)
@@ -262,8 +262,10 @@ def to_neo4j(cypher: str, filtered: bool = True) -> tuple[str, int]:
     """교육용 부분집합 Cypher 를 Neo4j 에서 실행할 Cypher 로 바꾼다. (인메모리 실행기와 같은 결과·같은 권한 규칙)
 
     - 무명 관계 [:TYPE] 에 이름(_r0…)을 붙인다 — 근거(evidence)·경로를 행마다 수집하려고
+    - 모든 노드·관계에 scope 조건($scope)을 넣는다 — 무료 AuraDB 는 DB 가 하나라 여러 프로젝트가 나눠 쓰므로,
+      scope 없이는 carpick-rag 등 같은 라벨을 쓰는 프로젝트의 노드·관계가 결과에 섞인다
     - filtered 면 관계마다 근거 청크 등급 필터(_rN.cls IN $allowed)를 WHERE 에 넣는다 — 인메모리 edges_for(role) 과 같은 규칙
-    - NOT 경로 조건은 같은 등급 필터를 단 EXISTS 서브쿼리로 바꾼다(보이지 않는 조치 관계는 없는 것으로 쳐야 인메모리와 같다)
+    - NOT 경로 조건은 scope·등급 필터를 단 EXISTS 서브쿼리로 바꾼다(보이지 않는 조치 관계는 없는 것으로 쳐야 인메모리와 같다)
     - RETURN 에 수집용 항목(_eN 근거 · _sN/_dN 경로)을 덧붙인다. 반환: (cypher, 관계 수)
     """
     m = QUERY_RE.match(cypher)
@@ -281,16 +283,19 @@ def to_neo4j(cypher: str, filtered: bool = True) -> tuple[str, int]:
         return out
 
     pattern = REL_RE.sub(name_rel, pattern)
+    nodevars = list(dict.fromkeys(re.findall(r"\((\w+)", pattern)))
 
+    def exists_repl(mm: re.Match) -> str:
+        a, left, rel, right, b = mm.groups()
+        cond = "_x.scope = $scope" + (" AND _x.cls IN $allowed" if filtered else "")
+        return f"NOT EXISTS {{ MATCH ({a}){left}[_x:{rel}]{right}({b}) WHERE {cond} }}"
+    where = NOT_PATH_NEO4J_RE.sub(exists_repl, where)
+
+    conds = [f"{v}.scope = $scope" for v in nodevars] + [f"_r{i}.scope = $scope" for i in range(count)]
     if filtered:
-        def exists_repl(mm: re.Match) -> str:
-            a, left, rel, right, b = mm.groups()
-            return f"NOT EXISTS {{ MATCH ({a}){left}[_x:{rel}]{right}({b}) WHERE _x.cls IN $allowed }}"
-        where = NOT_PATH_NEO4J_RE.sub(exists_repl, where)
-
-    if filtered and count:
-        conds = " AND ".join(f"_r{i}.cls IN $allowed" for i in range(count))
-        where = f"{conds} AND ({where})" if where else conds
+        conds += [f"_r{i}.cls IN $allowed" for i in range(count)]
+    if conds:
+        where = " AND ".join(conds) + (f" AND ({where})" if where else "")
 
     extras = []
     for i in range(count):
@@ -307,7 +312,7 @@ def to_neo4j(cypher: str, filtered: bool = True) -> tuple[str, int]:
     return out, count
 
 
-def run_neo4j(driver, cypher: str, params: dict, role: str | None) -> QueryResult:
+def run_neo4j(driver, cypher: str, params: dict, role: str | None, scope: str = "carpick") -> QueryResult:
     """검증된 Cypher 를 Neo4j 에서 실행해 인메모리 실행기와 같은 모양(rows·evidence·paths)으로 돌려준다."""
     m = QUERY_RE.match(cypher)
     cols = [c.strip() for c in m.group("ret").split(",")] if m else []
@@ -321,6 +326,7 @@ def run_neo4j(driver, cypher: str, params: dict, role: str | None) -> QueryResul
     filtered = role is not None
     q, nrels = to_neo4j(cypher, filtered)
     p = dict(params)
+    p["scope"] = scope
     if filtered:
         p["allowed"] = [c for c in CLASS_RANK if CLASS_RANK[c] <= CLASS_RANK[role]]
     with driver.session() as s:

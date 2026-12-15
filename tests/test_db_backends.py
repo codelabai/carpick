@@ -64,6 +64,7 @@ def test_to_neo4j_names_relations_and_adds_class_filter(intent):
     for i in range(nrels):
         assert f"[_r{i}:" in q                                   # 무명 관계에 이름이 붙는다
         assert f"_r{i}.cls IN $allowed" in q                     # 근거 청크 등급 필터 — 인메모리 edges_for(role) 과 같은 규칙
+        assert f"_r{i}.scope = $scope" in q                     # 공유 AuraDB 분리 — 다른 프로젝트 관계 배제
         assert f"_r{i}.evidence AS _e{i}" in q                   # 행마다 근거 청크 id 수집
     assert "LIMIT" in q
 
@@ -71,12 +72,13 @@ def test_to_neo4j_names_relations_and_adds_class_filter(intent):
 def test_to_neo4j_not_path_becomes_filtered_exists():
     """미조치 리콜 템플릿의 NOT 경로는 등급 필터가 있는 EXISTS 서브쿼리로 — 보이지 않는 조치 관계는 없는 것으로 친다."""
     q, _ = to_neo4j(TEMPLATES["pending_recalls"])
-    assert "NOT EXISTS { MATCH (v)-[_x:RECALL_DONE]->(r) WHERE _x.cls IN $allowed }" in q
+    assert "NOT EXISTS { MATCH (v)-[_x:RECALL_DONE]->(r) WHERE _x.scope = $scope AND _x.cls IN $allowed }" in q
 
 
 def test_to_neo4j_unfiltered_has_no_class_filter():
     q, _ = to_neo4j(TEMPLATES["vehicle_recalls"], filtered=False)
     assert "$allowed" not in q and "NOT EXISTS" not in q
+    assert ".scope = $scope" in q                                # 역할이 없어도 scope 는 항상 — 공유 DB 분리는 구조적 문제
 
 
 def test_neo4j_falls_back_to_memory_when_unreachable():
