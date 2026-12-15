@@ -434,13 +434,15 @@ def _report() -> dict:
 @app.get("/ops/overview")
 def ops_overview(c: Caller = Depends(require("ops:read"))):
     from .a2a.client import BREAKERS, CALLS
-    from .agents.runner import STORE
-    from .chat.service import CACHE
+    from .agents.runner import GRAPH, STORE
+    from .chat.service import CACHE, HISTORY
     from .gateway.gateway import gateway
+    from .lake import runtime as lake_runtime
     from .mcp.servers import commerce_state
     from .ops import tracing
     from .ops.ledger import LEDGER
     rows = STORE.list()
+    built = lake_runtime._lakes.get(str(settings.data_dir))     # 없으면 만들지 않는다 — 미리보기가 색인을 강제로 만들지 않게
     by_status: dict = {}
     for r in rows:
         by_status[r["status_label"]] = by_status.get(r["status_label"], 0) + 1
@@ -454,6 +456,9 @@ def ops_overview(c: Caller = Depends(require("ops:read"))):
     return {"today": settings.today.isoformat(), "runs": len(rows), "by_status": by_status, "by_verdict": by_verdict,
             "p50_ms": lat[len(lat) // 2] if lat else 0, "p95_ms": lat[max(int(len(lat) * 0.95) - 1, 0)] if lat else 0,
             "cost": LEDGER.summary(), "cache": CACHE.stats(), "otel": tracing.otel_summary(),
+            "backends": {"store": STORE.backend, "checkpoint": type(GRAPH.checkpointer).__name__,
+                         "graph": built.graph.backend if built and built.graph else "(색인 미구축)",
+                         "cache": CACHE.backend, "history": HISTORY.backend},
             "gateway": {"calls": len(g.audit), "denied": sum(1 for a in g.audit if a["decision"] == "deny"), "security_events": len(g.security_events)},
             "a2a": {pid: {"breaker": b.state(), "calls": sum(1 for x in CALLS if x["partner"] == pid),
                           "failures": sum(1 for x in CALLS if x["partner"] == pid and x["status"] != "completed")} for pid, b in BREAKERS.items()},
@@ -571,7 +576,8 @@ def ops_lake(c: Caller = Depends(require("report:read"))):
         raise HTTPException(403, "임직원 전용")
     L = lake()
     return {"layers": L.report.summary(), "documents": L.documents(c.p.max_class), "max_class": c.p.max_class,
-            "chunks": sum(1 for x in L.chunks if CLASS_RANK[x.cls] <= CLASS_RANK[c.p.max_class]), "graph": L.graph.stats(),
+            "chunks": sum(1 for x in L.chunks if CLASS_RANK[x.cls] <= CLASS_RANK[c.p.max_class]),
+            "graph": L.graph.stats() | {"backend": L.graph.backend},
             "rejected": L.graph.rejected[:10]}
 
 

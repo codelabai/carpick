@@ -317,6 +317,10 @@ def page_dashboard(page: str) -> None:
         rows += [("OTel 스팬", f"<b>{o['otel']['spans']}</b> (GenAI {o['otel']['genai_spans']})"), ("문의 챗 캐시 적중", f"<b>{o['cache']['hit_rate'] * 100:.0f}%</b>"),
                  ("상담 연결 대기", f"<b>{o['tickets']}</b>건"), ("고객 피드백", f"<b>{fb['count']}</b>건 · 긍정 {pos}"),
                  ("오늘 비용", f"<b>${o['cost']['total_usd']:.4f}</b> / 예산 ${o['cost']['budget_daily']}")]
+        bk = o.get("backends")
+        if bk:
+            rows.append(("데이터 백엔드", f"<span class='text-sub'>원장 {esc(bk['store'])} · 체크포인트 {esc(bk['checkpoint'])} "
+                                        f"· 그래프 {esc(bk['graph'])} · 챗 {esc(bk['cache'])}</span>"))
         show(f"<div class='mb-2 flex items-center gap-2 text-[.95rem] font-extrabold text-ink'>{icon('fa-satellite-dish')}운영 신호</div>" + kv(rows))
 
 

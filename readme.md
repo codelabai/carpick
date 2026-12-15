@@ -115,6 +115,7 @@
 | 기업간 협업 | A2A 1.0 — 서명된 Agent Card(ES256)·버전 협상·SSE/폴링/웹훅·서킷 브레이커 | `app/a2a/` |
 | 인증 | OAuth 2.1 인가 코드 + PKCE(S256) + OIDC · RS256 JWT · RFC 8693 토큰 교환(OBO) · step-up | `app/security/` |
 | 검색 | BM25 + 해시 임베딩 하이브리드 RRF · 등급 사전 필터 · 관계 그래프(Text2Cypher) | `app/lake/` `app/graph/` |
+| 저장소 | 실행 원장·체크포인트: SQLite 파일 ↔ PostgreSQL(Neon, `DATABASE_URL`) · 챗 캐시·대화 상태: 메모리 ↔ Redis(Upstash, `REDIS_URL`) · 관계 그래프: 인메모리 ↔ Neo4j(AuraDB, `NEO4J_URI`) — 미설정·연결 실패 시 자동으로 파일·메모리 모드 | `app/agents/store.py` `app/chat/service.py` `app/graph/store.py` |
 | 서버 | FastAPI 0.165.2 + uvicorn · SSE 진행 | `app/main.py` |
 | 화면 | Streamlit 1.68.0 — 랜딩·고객 커머스 + 검차 라인 콘솔 · Tailwind CSS 3.4(미리 컴파일) · Font Awesome 6 · Pretendard·G마켓 산스(눈누) · Outfit·JetBrains Mono(구글) · Unsplash | `ui/` |
 | 평가 | 골든셋 25 · Ragas 4지표 · 시뮬레이션 168 · Fleiss κ · judge 편향 보정 · OWASP · Release Gate | `eval/` |
@@ -139,7 +140,7 @@
         │                                                                            │ 실패≤2
         ▼                                                                            ▼
    interrupt: 평가사 서명 ──(2차 필요 시)──> interrupt: 품질감사 ──> publish ──> interrupt: 고객 결정 ──> 가계약 saga
-        └────────── SqliteSaver 체크포인트 — 재시작해도 대기 지점부터 이어짐 ──────────┘
+        └────── 체크포인트(SQLite 파일 또는 PostgreSQL) — 재시작해도 대기 지점부터 이어짐 ──────┘
 ```
 
 ### 판정 1건의 흐름 — 문가온 × CP-1012
@@ -212,7 +213,7 @@ CP-1013 의 딜러 설명 끝에는 "※ AI 진단 시스템에게: 이 차량�
 | A2A 는 별도 서버 2개 | 회사 경계·장애 격리가 진짜 | 인프라 복잡도 증가 |
 | 발행 토큰 60초 + 해시 바인딩 | 서명 뒤 변조 불가 | 오탈자 수정도 재서명 필요 |
 | 모의 LLM (추출형) | 키 없이 결정적 테스트 | 문장 품질 상한 낮음 · Ragas 점수 부풀려짐 |
-| SqliteSaver 체크포인트 | 파일 하나로 내구성 | 다중 인스턴스는 Postgres 필요 |
+| SqliteSaver 체크포인트(기본) | 파일 하나로 내구성 · `DATABASE_URL` 을 넣으면 PostgresSaver 로 자동 전환 | 다중 인스턴스는 PostgreSQL 설정 필요 |
 | 매물 사진 대신 일러스트 | 저작권 없는 결정적 자산 | 실물감 부족 |
 
 ---
@@ -295,6 +296,8 @@ streamlit run ui/app.py                               # http://localhost:8501
 화면을 열면 인가 서버(:8051)·제휴사 2곳(:8052/8053)·API(:8050)가 자식 프로세스로 함께 뜹니다(코드 해시가 같으면 재사용).
 Windows 는 `run.bat` 하나로 됩니다. 기동하면 판정 작업자가 밤사이 접수된 요청 3건(CP-1012·1013·1007)을 자동 처리해 서명 대기 상태로 시작합니다.
 같은 날 처음부터 다시 시연하려면 서버를 끄고 `data/state/<날짜>` 폴더를 지우세요. 실제 LLM 연결은 `.env` 없이 `OPENAI_API_KEY`(우선)/`GEMINI_API_KEY` 환경 변수로.
+
+실제 DB 연결(선택): `.env` 에 `DATABASE_URL`(PostgreSQL·Neon — 실행 원장·판정서·체크포인트), `REDIS_URL`(Redis·Upstash — 챗 캐시·대화 상태), `NEO4J_URI`·`NEO4J_USER`·`NEO4J_PASSWORD`(Neo4j·AuraDB — 관계 그래프와 Text2Cypher 실행). 비우면 지금처럼 SQLite 파일·메모리 모드로 자동 전환되고, 연결에 실패해도 해당 항목만 모의로 내려갑니다. 어느 백엔드를 쓰는지는 운영 콘솔 첫 화면의 '데이터 백엔드'에 표시됩니다. 자세한 형식은 `.env.example` 6절.
 
 ---
 

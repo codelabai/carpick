@@ -32,3 +32,14 @@
 - **폰트·아이콘·사진**: 본문 Pretendard Variable · 제목 G마켓 산스(눈누 @font-face) · 숫자 Outfit · 번호판/코드 JetBrains Mono(구글) · Font Awesome 6.7.2 Free(free 세트에 있는 이름인지 확인) · 사진 Unsplash(`cp_components.IMG`/`SEG_IMG`, theme.css 의 히어로·차급 타일 URL). 매물 사진은 실제 색상을 지키려고 SVG 일러스트를 쓴다.
 - **스크린샷 검증**: `pip install playwright` 후 설치된 Chrome(`channel="chrome"`)으로 1440 · 900 · 390 폭 확인. Streamlit 은 `stMain` 이 스크롤하므로 full_page 대신 뷰포트 높이를 크게 잡는다. `docs/images/` 중 문서가 참조하는 10장은 새 UI 로 다시 찍었다(1600×1000).
 - **파이썬 UI 모듈을 고친 뒤에는 Streamlit 을 재시작**하고 확인할 것(브라우저 세션이 없을 때 고친 모듈은 다시 불러오지 않는다).
+
+## 실제 DB 백엔드 (2026-12-15 추가 — Neon PostgreSQL · Upstash Redis · Neo4j)
+
+- 설정이 없거나 연결에 실패하면 항목마다 자동으로 파일(SQLite)·메모리 모드. 세 DB는 서로 독립적으로 전환된다.
+  - `DATABASE_URL` → 실행 원장·판정서·가계약·티켓·피드백(`PgStore` in `app/agents/store.py`) + LangGraph PostgresSaver 체크포인트(`app/agents/runner.py`). 없으면 app.sqlite·checkpoints.sqlite.
+  - `REDIS_URL`(rediss:// TLS) → 챗 시맨틱 캐시·멀티턴 대화 상태(`RedisSemanticCache`·`RedisChatHistory` in `app/chat/service.py`). 없으면 프로세스 메모리. 캐시 put 은 반드시 LLM 다듬기 **뒤** — Redis 는 넣는 순간 직렬화된다.
+  - `NEO4J_URI`·`NEO4J_USER`·`NEO4J_PASSWORD` → 관계 그래프를 Neo4j 에 적재하고 Text2Cypher 를 Neo4j 에서 실행(`Neo4jGraph` in `app/graph/store.py`, 변환·실행은 `app/graph/cypher.py` 의 `to_neo4j`·`run_neo4j`). 없으면 인메모리 실행기.
+- 권한 규칙은 양쪽 실행기가 같아야 한다: Neo4j 실행은 관계마다 `cls IN $allowed`(근거 청크 등급)를 WHERE 에 넣고, NOT 경로는 같은 필터의 EXISTS 서브쿼리로 바꾼다 — 바꾸면 인메모리 `edges_for(role)` 과 결과가 달라진다.
+- 현재 백엔드는 `/ops/overview` 의 `backends`(운영 콘솔 첫 화면 '데이터 백엔드')에서 확인. `/ops/lake` 의 graph.backend 도.
+- 테스트는 conftest 가 DATABASE_URL·REDIS_URL·NEO4J_URI·NEO4J_PASSWORD 를 비워 항상 파일·메모리로 돈다(LLM 키와 같은 이유 — 실제 DB 를 두드리지 않는다). 실제 DB 왕복 검증은 회귀 테스트 대신 `tests/test_db_backends.py` 의 즉시 거절(127.0.0.1:1) 대체 테스트 + fakeredis 로컬 검증으로 커버하고, **실제 Neon·Upstash·Neo4j 왕복은 아직 미검증**(Docker·인스턴스 없음). 처음 실제 연결할 때 확인할 것.
+- fakeredis 는 로컬 검증용으로만 venv 에 깔았고 requirements.txt 에는 넣지 않았다.

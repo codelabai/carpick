@@ -34,6 +34,11 @@ class Settings:
     gemini_model_medium: str = field(default_factory=lambda: _env("GEMINI_MODEL_MEDIUM", "gemini-3.5-flash"))
     gemini_model_large: str = field(default_factory=lambda: _env("GEMINI_MODEL_LARGE", "gemini-pro-latest"))
     redis_url: str = field(default_factory=lambda: _env("REDIS_URL"))
+    # 실제 DB — 비워 두면 파일(SQLite)·메모리 모드로 자동 전환된다. 연결 실패 시에도 경고를 남기고 모의로 내린다.
+    database_url: str = field(default_factory=lambda: _env("DATABASE_URL"))      # PostgreSQL(Neon) — 실행 원장·판정서·체크포인트
+    neo4j_uri: str = field(default_factory=lambda: _env("NEO4J_URI"))            # Neo4j(AuraDB) — 관계 그래프(Text2Cypher)
+    neo4j_user: str = field(default_factory=lambda: _env("NEO4J_USER", "neo4j"))
+    neo4j_password: str = field(default_factory=lambda: _env("NEO4J_PASSWORD"))
     as_url: str = field(default_factory=lambda: _env("AS_URL", "http://127.0.0.1:8051"))                 # 인가 서버
     capital_url: str = field(default_factory=lambda: _env("CAPITAL_URL", "http://127.0.0.1:8052"))       # 제휴사: 누리캐피탈(할부)
     insurance_url: str = field(default_factory=lambda: _env("INSURANCE_URL", "http://127.0.0.1:8053"))   # 제휴사: 다온손해보험(보험료)

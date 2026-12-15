@@ -6,11 +6,15 @@
 """
 from __future__ import annotations
 
+import json
+import logging
 import re
 import threading
 import time
 
 from ..config import settings
+
+log = logging.getLogger(__name__)
 from ..domain import Principal, customers, find_models, find_vehicles, listings
 from ..lake.embedding import HashEmbedder, cosine
 from ..lake.masking import mask_pii
@@ -31,6 +35,7 @@ EMB = HashEmbedder("synonym")
 
 class SemanticCache:
     """질문이 거의 같으면(코사인 ≥ 0.96) 앞 답을 재사용한다. 고객별로 나눠 개인화 답이 섞이지 않게 한다. (Day090)"""
+    backend = "memory"
 
     def __init__(self, threshold: float = 0.96, ttl: int = 600):
         self.threshold, self.ttl = threshold, ttl
@@ -53,13 +58,155 @@ class SemanticCache:
         with self._lock:
             self.items.setdefault(user, []).append((EMB.embed(q), ans, time.time()))
 
+    def clear(self) -> None:
+        self.items.clear()
+        self.hits = self.misses = 0
+
     def stats(self) -> dict:
         n = self.hits + self.misses
-        return {"hits": self.hits, "misses": self.misses, "hit_rate": round(self.hits / n, 3) if n else 0.0}
+        return {"backend": self.backend, "hits": self.hits, "misses": self.misses, "hit_rate": round(self.hits / n, 3) if n else 0.0}
 
 
-CACHE = SemanticCache()
-HISTORY: dict[str, list[dict]] = {}
+class RedisSemanticCache(SemanticCache):
+    """시맨틱 캐시를 Redis(Upstash 등)에 두는 백엔드. 고객마다 목록 하나(최근 30건)를 TTL 과 함께 둔다.
+
+    유사도 계산은 여전히 프로세스 안에서 한다(Redis 는 보관만). 읽기·쓰기가 실패하면 그 호출만 미스·건너뜀으로 처리해
+    캐시가 없을 때와 같이 동작한다 — 캐시는 최적화라 답변 내용에는 영향이 없다.
+    """
+    backend = "redis"
+    MAX_ITEMS = 30
+
+    def __init__(self, client, threshold: float = 0.96, ttl: int = 600):
+        super().__init__(threshold, ttl)
+        self.client = client
+
+    @staticmethod
+    def _key(user: str) -> str:
+        return f"carpick:scache:{user}"
+
+    def get(self, user: str, q: str) -> dict | None:
+        v, now = EMB.embed(q), time.time()
+        try:
+            raw = self.client.lrange(self._key(user), 0, -1)
+        except Exception as e:
+            log.warning("Redis 캐시 읽기 실패 — 캐시 미스로 진행합니다: %s", type(e).__name__)
+            raw = []
+        hit = None
+        for item in raw:
+            try:
+                ent = json.loads(item)
+            except (ValueError, TypeError):
+                continue
+            if now - ent.get("ts", 0) < self.ttl and cosine(v, ent["v"]) >= self.threshold:
+                hit = ent["ans"]
+                break
+        with self._lock:
+            if hit is not None:
+                self.hits += 1
+            else:
+                self.misses += 1
+        return hit
+
+    def put(self, user: str, q: str, ans: dict) -> None:
+        ent = json.dumps({"v": EMB.embed(q), "ans": ans, "ts": time.time()}, ensure_ascii=False)
+        try:
+            pipe = self.client.pipeline()
+            pipe.rpush(self._key(user), ent)
+            pipe.ltrim(self._key(user), -self.MAX_ITEMS, -1)
+            pipe.expire(self._key(user), self.ttl)
+            pipe.execute()
+        except Exception as e:
+            log.warning("Redis 캐시 쓰기 실패 — 캐시 없이 진행합니다: %s", type(e).__name__)
+
+    def clear(self) -> None:
+        try:
+            keys = list(self.client.scan_iter("carpick:scache:*"))
+            if keys:
+                self.client.delete(*keys)
+        except Exception as e:
+            log.warning("Redis 캐시 비우기 실패: %s", type(e).__name__)
+        self.hits = self.misses = 0
+
+
+class ChatHistory:
+    """멀티턴 대화 상태 — 고객마다 최근 질문·매물 cap 건. (Day015 대화 상태)"""
+    backend = "memory"
+
+    def __init__(self, cap: int = 10):
+        self.cap = cap
+        self.items: dict[str, list[dict]] = {}
+
+    def get(self, user: str) -> list[dict]:
+        return list(self.items.get(user, []))
+
+    def append(self, user: str, entry: dict) -> None:
+        h = self.items.setdefault(user, [])
+        h.append(entry)
+        del h[:-self.cap]
+
+    def clear(self) -> None:
+        self.items.clear()
+
+
+class RedisChatHistory(ChatHistory):
+    """대화 상태를 Redis 에 두는 백엔드. 서버가 재시작·수평 확장돼도 '그 차' 같은 후속 질문이 이어진다."""
+    backend = "redis"
+
+    def __init__(self, client, cap: int = 10, ttl: int = 1800):
+        self.client, self.cap, self.ttl = client, cap, ttl
+
+    @staticmethod
+    def _key(user: str) -> str:
+        return f"carpick:chist:{user}"
+
+    def get(self, user: str) -> list[dict]:
+        try:
+            out = []
+            for x in self.client.lrange(self._key(user), 0, -1):
+                try:
+                    out.append(json.loads(x))
+                except (ValueError, TypeError):
+                    pass
+            return out
+        except Exception as e:
+            log.warning("Redis 대화 상태 읽기 실패 — 빈 이력으로 진행합니다: %s", type(e).__name__)
+            return []
+
+    def append(self, user: str, entry: dict) -> None:
+        try:
+            pipe = self.client.pipeline()
+            pipe.rpush(self._key(user), json.dumps(entry, ensure_ascii=False))
+            pipe.ltrim(self._key(user), -self.cap, -1)
+            pipe.expire(self._key(user), self.ttl)
+            pipe.execute()
+        except Exception as e:
+            log.warning("Redis 대화 상태 쓰기 실패 — 이 턴만 메모리 없이 진행합니다: %s", type(e).__name__)
+
+    def clear(self) -> None:
+        try:
+            keys = list(self.client.scan_iter("carpick:chist:*"))
+            if keys:
+                self.client.delete(*keys)
+        except Exception as e:
+            log.warning("Redis 대화 상태 비우기 실패: %s", type(e).__name__)
+
+
+def make_chat_stores(redis_url: str | None = None) -> tuple[SemanticCache, ChatHistory]:
+    """REDIS_URL(예: Upstash)이 있으면 Redis, 없거나 연결에 실패하면 메모리 캐시·대화 상태."""
+    url = settings.redis_url if redis_url is None else redis_url
+    if url:
+        try:
+            import redis as redis_lib
+            client = redis_lib.Redis.from_url(url, socket_timeout=2.0, socket_connect_timeout=2.0, decode_responses=True)
+            client.ping()
+            log.info("챗 캐시·대화 상태: Redis(%s)", url.split("@")[-1].split(":")[0] if "@" in url else "redis")
+            return RedisSemanticCache(client, ttl=settings.cache_ttl_sec), RedisChatHistory(client, ttl=settings.session_ttl_sec)
+        except Exception as e:
+            log.warning("Redis 연결 실패 — 메모리 캐시·대화 상태로 대체합니다: %s", type(e).__name__)
+    return SemanticCache(ttl=settings.cache_ttl_sec), ChatHistory()
+
+
+CACHE, HISTORY = make_chat_stores()
 
 
 def _answer(kind: str, lines: list[dict], note: str = "", route: str = "") -> dict:
@@ -75,7 +222,7 @@ def _resolve(q: str, user: str) -> list[str]:
     """멀티턴: '그 차', '이 차'처럼 매물이 빠진 후속 질문은 직전 대화의 매물을 이어 쓴다."""
     vids = find_vehicles(q)
     if not vids and re.search(r"(그|이|저|해당)\s*(차|차량|매물|거)|그거|거기", q):
-        for h in reversed(HISTORY.get(user, [])):
+        for h in reversed(HISTORY.get(user)):
             if h.get("vids"):
                 return h["vids"]
     return vids
@@ -122,17 +269,16 @@ def ask(question: str, p: Principal, reports: list[dict] | None = None) -> dict:
         ans = _search(q, vids)
     if handoff:
         from ..agents.runner import STORE
-        trail = [{"q": h["q"]} for h in HISTORY.get(p.username, [])][-4:] + [{"q": q}]
+        trail = [{"q": h["q"]} for h in HISTORY.get(p.username)][-4:] + [{"q": q}]
         ans["ticket"] = STORE.add_ticket(cid, q[:60], trail)
-    HISTORY.setdefault(p.username, []).append({"q": q, "vids": vids or find_vehicles(" ".join(l["text"] for l in ans["lines"]))[:1]})
-    del HISTORY[p.username][:-10]
-    if ans["kind"] in ("answer", "refusal", "no_evidence") and ans["route"] in ("search", "policy", "graph"):
-        CACHE.put(p.username, q, ans)
+    HISTORY.append(p.username, {"q": q, "vids": vids or find_vehicles(" ".join(l["text"] for l in ans["lines"]))[:1]})
     from ..agents.llm import polish
     if ans["kind"] == "answer":
         texts = polish([l["text"] for l in ans["lines"]], "chat", f"chat-{p.username}", cid, prompt_overhead=400)
         for l, t in zip(ans["lines"], texts):
             l["text"] = t
+    if ans["kind"] in ("answer", "refusal", "no_evidence") and ans["route"] in ("search", "policy", "graph"):
+        CACHE.put(p.username, q, ans)      # 다듬기 뒤에 넣는다 — Redis 백엔드는 넣는 순간 직렬화하므로
     return ans | {"cached": False, "ms": round((time.perf_counter() - t0) * 1000, 1), "question": q}
 
 

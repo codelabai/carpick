@@ -1,25 +1,30 @@
-"""그래프 저장소(인메모리). (Day019 그래프 모델, Day036~037)
+"""그래프 저장소 — 인메모리(기본) 또는 Neo4j. (Day019 그래프 모델, Day036~037)
 
-운영에서는 Neo4j 에 넣지만, 여기서는 같은 모델(라벨·관계·속성)을 파이썬 dict 로 들고 있다.
-to_cypher_script() 가 만든 CREATE 문을 Neo4j(AuraDB 등)에 붙여 넣으면 같은 그래프가 만들어지고,
-cypher.py 의 질의는 표준 Cypher 문법이라 Neo4j 에서도 그대로 실행된다(Neo4j 실행은 미검증).
+NEO4J_URI·NEO4J_USER·NEO4J_PASSWORD 가 설정되면 그래프를 Neo4j(AuraDB 등)에 싣고 Text2Cypher 질의도 Neo4j 에서 실행한다(Neo4jGraph).
+비어 있거나 연결·적재에 실패하면 같은 모델(라벨·관계·속성)을 파이썬 dict 로 들고 있는 인메모리 저장소로 자동 대체된다.
+인메모리여도 to_cypher_script() 의 MERGE 문을 Neo4j Browser 에 붙여 넣으면 같은 그래프를 만들 수 있다.
 
 모든 관계는 근거 청크 id(evidence)를 가진다. 질의 결과에서 원문 청크로 바로 이동할 수 있고,
 열람 등급 밖 청크가 근거인 관계는 보이지 않게 거른다(carpick: 역할 대신 Knowledge Lake 분류 등급).
 """
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 
 from pydantic import ValidationError
 
+from ..config import settings
 from ..domain import CLASS_RANK, find_models, find_parts, find_recalls, find_vehicles
 from .extract import extract
-from .schema import Edge, Node
+from .schema import LABELS, Edge, Node
+
+log = logging.getLogger(__name__)
 
 
 @dataclass
 class KnowledgeGraph:
+    backend = "memory"
     nodes: dict[str, dict] = field(default_factory=dict)      # "Label:key" → {"label", "key", "props"}
     edges: list[Edge] = field(default_factory=list)
     rejected: list[dict] = field(default_factory=list)         # 스키마 검증에서 버린 항목과 이유
@@ -110,6 +115,41 @@ class KnowledgeGraph:
         return "\n".join(lines) + "\n}"
 
 
+class Neo4jGraph(KnowledgeGraph):
+    """Neo4j 에 실린 그래프. 노드·관계의 사본은 화면(DOT)·엔티티 찾기용으로 메모리에도 두지만,
+    Text2Cypher 질의는 cypher.run() 이 Neo4j 에 보낸다(실패하면 그 질의만 인메모리 실행기로 대체)."""
+    backend = "neo4j"
+
+    def __init__(self, driver):
+        super().__init__()
+        self.neo4j_driver = driver
+
+
+def _connect_neo4j(uri: str, user: str, password: str, timeout: float = 5.0):
+    from neo4j import GraphDatabase
+    driver = GraphDatabase.driver(uri, auth=(user, password), connection_timeout=timeout, max_transaction_retry_time=2.0)
+    driver.verify_connectivity()
+    return driver
+
+
+def _sync_neo4j(driver, g: KnowledgeGraph) -> None:
+    """그래프를 Neo4j 에 새로 싣는다. 노드는 nid(Label:key) 속성을, 관계는 evidence·cls(근거 청크 등급) 속성을 가진다.
+
+    데모 데이터는 기준일마다 다시 만들어지므로 우리 라벨의 노드·관계는 지우고 다시 쓴다.
+    라벨·관계 이름은 schema.py 의 고정 집합에서만 오므로 문자열 보간이 안전하다.
+    """
+    with driver.session() as s:
+        s.run("MATCH (n) WHERE any(l IN labels(n) WHERE l IN $labels) DETACH DELETE n", labels=sorted(LABELS)).consume()
+        for nid, n in g.nodes.items():
+            s.run(f"CREATE (x:{n['label']} $props)", props={"nid": nid, "key": n["key"], **n["props"]}).consume()
+        for e in g.edges:
+            sl, _sk = e.src.split(":", 1)
+            dl, _dk = e.dst.split(":", 1)
+            s.run(f"MATCH (a:{sl} {{nid: $src}}), (b:{dl} {{nid: $dst}}) "
+                  f"CREATE (a)-[:{e.type} {{evidence: $ev, cls: $cls}}]->(b)",
+                  src=e.src, dst=e.dst, ev=e.evidence, cls=g.visible.get(e.evidence, "restricted")).consume()
+
+
 def build_graph(chunks) -> KnowledgeGraph:
     g = KnowledgeGraph()
     for c in chunks:
@@ -126,4 +166,14 @@ def build_graph(chunks) -> KnowledgeGraph:
             except (ValidationError, ValueError) as err:
                 reason = err.errors()[0]["msg"] if isinstance(err, ValidationError) else str(err)
                 g.rejected.append({"item": e, "chunk": c.chunk_id, "reason": reason})
+    if settings.neo4j_uri:
+        try:
+            driver = _connect_neo4j(settings.neo4j_uri, settings.neo4j_user, settings.neo4j_password)
+            _sync_neo4j(driver, g)
+            ng = Neo4jGraph(driver)
+            ng.nodes, ng.edges, ng.rejected, ng.visible = g.nodes, g.edges, g.rejected, g.visible
+            log.info("관계 그래프: Neo4j(%s) — 노드 %d·관계 %d", settings.neo4j_uri.split("//")[-1].split(".")[0], len(g.nodes), len(g.edges))
+            return ng
+        except Exception as e:
+            log.warning("Neo4j 연결·적재 실패 — 인메모리 그래프로 대체합니다: %s", type(e).__name__)
     return g
