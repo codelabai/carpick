@@ -297,3 +297,19 @@ code{white-space:nowrap!important;font-family:"JetBrains Mono",Consolas,monospac
   .bubble{max-width:94%}
   .wf .row{grid-template-columns:200px 1fr 56px}
 }
+
+[data-testid="stElementContainer"]:has(#totop-js) { display: none; }
+/* ---------- 맨 위로 — 번호판 ---------- */
+.cp-top { appearance: none; -webkit-appearance: none; margin: 0; font: inherit; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; white-space: nowrap; transition: transform .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease; position: relative; padding: .45rem 1.1rem .45rem .45rem; border: 2px solid #0B1220; border-radius: 7px; background: #f7f8f3; color: #0B1220;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 10px 22px -12px rgba(0, 0, 0, .8); font-family: "JetBrains Mono", Consolas, monospace; }
+.cp-top::before, .cp-top::after { content: ""; position: absolute; top: 5px; width: 5px; height: 5px; border-radius: 50%; background: #94A0B4; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .35); }
+.cp-top::before { left: 40px; }
+.cp-top::after { right: 7px; }
+.cp-top-strip { display: inline-flex; width: 24px; height: 30px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 3px;
+  background: #2E6BD9; color: #fff; font-family: Outfit, "Pretendard Variable", sans-serif; font-size: .5rem; font-weight: 800; letter-spacing: .04em; }
+.cp-top-num { font-size: 1.05rem; font-weight: 800; letter-spacing: .1em; }
+.cp-top-kr { font-family: "Pretendard Variable", sans-serif; font-size: .78rem; font-weight: 700; color: #5B6577; }
+.cp-top:hover { box-shadow: 0 0 0 2px #FFC72C, 0 0 24px rgba(255, 199, 44, .55); transform: translateY(-2px); }
+.cp-top:focus-visible { outline: 3px solid #FFC72C; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .cp-top, .cp-top * { animation: none !important; transition: none !important; } }
+@media (max-width: 900px) { .cp-top { margin-left: auto; } }

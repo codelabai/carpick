@@ -9,7 +9,7 @@ import streamlit as st
 
 import cp_client
 from cp_client import do_login, public, ss
-from cp_components import (IMG, SEG_IMG, avatar, brand, cluster, esc, icon, kdate, nav_icons, pill, show, unsplash)
+from cp_components import (IMG, SEG_IMG, avatar, brand, cluster, esc, icon, kdate, nav_icons, pill, show, totop, unsplash)
 
 CUSTOMERS = [("gaon", "문가온", "첫 차 · 예산 1,200만 원", "수원 · 출퇴근 왕복 40km", "CP-1012 · CP-1005 · CP-1016"),
              ("haram", "배하람", "가족 4명 · 예산 2,800만 원", "용인 · 주말 장거리", "CP-1013 · CP-1010 · CP-1019"),
@@ -199,4 +199,5 @@ def sections(items: list[dict]) -> str:
         "<li>LangGraph 멀티에이전트 8</li><li>MCP Gateway 7종</li><li>A2A 제휴사 2곳</li><li>HITL 3단계 서명</li></ul></div>"
         "<div><div class='text-[.78rem] font-bold uppercase tracking-widest text-white/40'>Credits</div><ul class='mt-3 list-none space-y-2 p-0 text-[.85rem] text-white/70'>"
         "<li>Photos · Unsplash</li><li>Icons · Font Awesome Free</li><li>Fonts · Pretendard · G마켓 산스(눈누) · Outfit(Google)</li></ul></div></div>"
-        "<div class='border-t border-white/10 py-5 text-center text-[.75rem] text-white/35'>© 2027 CARPICK Mobility (가상) · 사기 전에, 판정부터.</div></div>")
+        "<div class='border-t border-white/10'><div class='mx-auto flex max-w-site flex-wrap items-center justify-between gap-3 px-5 py-5 text-[.75rem] text-white/35 md:px-8'>"
+        f"<span>© 2027 CARPICK Mobility (가상) · 사기 전에, 판정부터.</span>{totop()}</div></div></div>")
