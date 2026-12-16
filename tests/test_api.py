@@ -74,7 +74,7 @@ def test_ops_endpoints(client, auth):
 
 
 def test_demo_reset(client, auth):
-    """데모 초기화: 원장·체크포인트를 비우고 밤사이 요청을 다시 처리한다 — 운영자 step-up(ops:admin) 필요."""
+    """데모 초기화(보관 방식): 진행 중 판정을 보관하고 환불한 뒤 밤사이 요청을 다시 처리한다 — 운영자 step-up(ops:admin) 필요."""
     gaon = auth("gaon", "openid run:create report:read consult:write")
     assert client.post("/runs", json={"customer_id": "C101", "vid": "CP-1005"}, headers=gaon).status_code == 200
     plain = auth("choi.ops")  # ops:admin 없음 — step-up 전
@@ -82,10 +82,11 @@ def test_demo_reset(client, auth):
     admin = auth("choi.ops", "openid report:read ops:read run:create lake:read ops:admin")
     r = client.post("/ops/demo/reset", headers=admin)
     assert r.status_code == 200 and len(r.json()["jobs"]) == 3
+    assert r.json()["archived"]["archived"] >= 1  # 지우지 않고 보관
     mine = client.get("/my/runs", headers=gaon).json()["runs"]
-    assert [x["vid"] for x in mine] == ["CP-1012"]  # 밤사이 요청 판정만 남고 CP-1005 실행은 지워졌다
+    assert [x["vid"] for x in mine] == ["CP-1012"]  # 고객 화면에는 다시 처리된 밤사이 요청 판정만 보인다(보관분은 숨김)
     r2 = client.post("/runs", json={"customer_id": "C101", "vid": "CP-1005"}, headers=gaon)
-    assert r2.status_code == 200  # 지워진 뒤에는 같은 매물도 다시 판정을 받을 수 있다
+    assert r2.status_code == 200  # 보관된 뒤에는 같은 매물도 다시 판정을 받을 수 있다
     assert client.post("/ops/a2a/fault", json={"partner": "daoninsurance", "mode": "slow"}, headers=admin).json()["faults"]["mode"] == "slow"
 
 

@@ -98,6 +98,30 @@ def test_price_change_after_report_blocks_deal(who):
     assert not any(p["run_id"] == v["run_id"] for p in servers.commerce_state()["payments"])   # 결제 전에 멈춘다
 
 
+def test_archive_all_refunds_releases_and_blocks_resume(who):
+    """시연 초기화(보관 방식): 실행은 지우지 않고 보관, 열린 계약금 환불·잡아 둔 차량 해제·jobs 비움 — 원장에는 기록이 남는다."""
+    v = start(who, "C102", "CP-1010", ["loan"])          # CP-1013 은 앞 시험의 가계약이 남아 있다(commerce 는 시험 간 유지)
+    v = decide(who, v["run_id"], "hong.appr")
+    v = decide(who, v["run_id"], "haram", "reserve")
+    assert v["status"] == "reserved"
+    runner.STORE.mark_job("2026-12-16:C102:CP-1010", v["run_id"])
+    servers.PRICE_OVERRIDE["CP-1010"] = 2790
+    out = runner.archive_all("choi.ops")
+    assert out["archived"] >= 1 and out["refunded"] >= 1 and out["holds_released"] >= 1 and out["jobs_cleared"] >= 1
+    st = servers.commerce_state()
+    pay = next(p for p in st["payments"] if p["run_id"] == v["run_id"])
+    assert pay["refunded"]
+    assert all(h.get("released") for h in st["holds"] if h["run_id"] == v["run_id"])
+    row = runner.STORE.get(v["run_id"])
+    assert row["status"] == "archived" and row["status_label"].startswith("보관")
+    assert runner.active_run("C102", "CP-1010") is None                       # 보관된 판정은 다시 받을 수 있다(막지 않는다)
+    assert not runner.STORE.job_done("2026-12-16:C102:CP-1010")               # 밤사이 요청을 다시 처리할 수 있다
+    assert not servers.PRICE_OVERRIDE                                       # 가격 장애도 해제
+    with pytest.raises(runner.RunError) as e:
+        decide(who, v["run_id"], "haram", "reserve")
+    assert e.value.status == 409 and "보관" in e.value.desc                   # 보관된 실행은 재개할 수 없다
+
+
 def test_edit_rechecks_and_verdict_cannot_change(who):
     v = start(who, "C102", "CP-1019", [])
     key = next(k for k, l in vf.iter_lines(v["draft"]) if l["kind"] == "price")

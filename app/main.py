@@ -226,7 +226,7 @@ def me(c: Caller = Depends(require("report:read"))):
 @app.get("/my/runs")
 def my_runs(c: Caller = Depends(require("report:read"))):
     from .agents import runner
-    return {"runs": [r | {"active": runner.is_active(r)} for r in runner.STORE.list(customer_id=_customer(c))]}
+    return {"runs": [r | {"active": runner.is_active(r)} for r in runner.STORE.list(customer_id=_customer(c)) if r["status"] != "archived"]}
 
 
 @app.get("/my/reports")
@@ -400,8 +400,8 @@ def create_run(body: RunIn, c: Caller = Depends(require("run:create"))):
 
 @app.post("/jobs/requests")
 def jobs(c: Caller = Depends(require("run:create"))):
-    from .agents import runner
-    return {"results": runner.process_requests(c.p, c.token)}
+    """밤사이 판정 요청을 지금 처리 — 판정 작업자(서비스 토큰)로 돌려 고객이 동의한 제휴 견적까지 붙는다."""
+    return {"results": run_jobs_as_service()}
 
 
 # ---------------------------------------------------------------- 고객상담: 상담 연결 큐
@@ -444,7 +444,7 @@ def ops_overview(c: Caller = Depends(require("ops:read"))):
     from .mcp.servers import commerce_state
     from .ops import tracing
     from .ops.ledger import LEDGER
-    rows = STORE.list()
+    rows = [r for r in STORE.list() if r["status"] != "archived"]   # 시연 초기화로 보관된 실행은 대시보드에서 뺀다(원장에는 남음)
     built = lake_runtime._lakes.get(str(settings.data_dir))     # 없으면 만들지 않는다 — 미리보기가 색인을 강제로 만들지 않게
     by_status: dict = {}
     for r in rows:
@@ -538,11 +538,12 @@ def ops_reset(c: Caller = Depends(require("ops:admin"))):
 
 @app.post("/ops/demo/reset")
 def ops_demo_reset(c: Caller = Depends(require("ops:admin"))):
-    """데모 상태 초기화(시연용) — 원장·체크포인트·모의 결제를 비우고 장애 주입을 해제한 뒤 밤사이 요청을 다시 처리한다."""
+    """데모 상태 초기화(시연용) — 실행을 지우지 않고 보관 처리하고, 열린 계약금은 환불·잡아 둔 차량은 해제,
+    장애 주입을 해제한 뒤 밤사이 요청을 다시 처리한다. 원장 기록은 지우지 않는다."""
     from .a2a.client import BREAKERS
     from .a2a.partners import ADMIN_KEY, APPS
     from .agents import runner
-    cleared = runner.reset_state()
+    archived = runner.archive_all(c.p.username)
     for b in BREAKERS.values():
         b.reset()
     for pid in APPS:
@@ -552,7 +553,8 @@ def ops_demo_reset(c: Caller = Depends(require("ops:admin"))):
         except Exception:
             pass  # 제휴사 서버가 안 떠 있으면 장애 해제는 건너뜀
     results = run_jobs_as_service()
-    return {"cleared": cleared, "jobs": results}
+    log.info(json.dumps({"event": "demo_reset", "by": c.p.username} | archived))
+    return {"archived": archived, "jobs": results}
 
 
 @app.get("/ops/commerce")
