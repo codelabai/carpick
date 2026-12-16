@@ -37,7 +37,7 @@ class Settings:
     # 실제 DB — 비워 두면 파일(SQLite)·메모리 모드로 자동 전환된다. 연결 실패 시에도 경고를 남기고 모의로 내린다.
     database_url: str = field(default_factory=lambda: _env("DATABASE_URL"))      # PostgreSQL(Neon) — 실행 원장·판정서·체크포인트
     neo4j_uri: str = field(default_factory=lambda: _env("NEO4J_URI"))            # Neo4j(AuraDB) — 관계 그래프(Text2Cypher)
-    neo4j_user: str = field(default_factory=lambda: _env("NEO4J_USER", "neo4j"))
+    neo4j_user: str = field(default_factory=lambda: _env("NEO4J_USERNAME") or _env("NEO4J_USER") or "neo4j")  # Aura 자격 증명 파일은 NEO4J_USERNAME
     neo4j_password: str = field(default_factory=lambda: _env("NEO4J_PASSWORD"))
     # 공유 AuraDB 에서 이 프로젝트 그래프를 가리는 scope (무료 인스턴스는 DB 가 하나라 프로젝트별로 나눠 쓴다)
     neo4j_scope: str = field(default_factory=lambda: _env("NEO4J_SCOPE", "carpick"))
