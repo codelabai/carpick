@@ -106,7 +106,7 @@ def login_form(entry: str) -> None:
 def demo_accounts(entry: str) -> None:
     """시연 모드 전용 — 실제 서비스에는 없는 계정 목록. 버튼은 시연 비밀번호로 같은 로그인 경로를 탄다."""
     rows = CUSTOMERS if entry == "app" else STAFF
-    with st.expander(f"시연 계정 {len(rows)}개 — 시연 모드에서만 보여요", icon=":material/science:", expanded=entry == "desk"):
+    with st.expander(f"시연 계정 {len(rows)}개 — 시연 모드에서만 보여요", icon=":material/science:"):
         show(f"<div class='mb-1 text-[.74rem] text-sub'>비밀번호는 모두 {esc(DEMO_PASSWORD)} · 상용 화면에는 이 목록이 없어요(DEMO_LOGIN=0)</div>")
         if entry == "app":
             for u, name, need, life, wish in CUSTOMERS:
@@ -126,28 +126,81 @@ def account_row(username: str, entry: str, body: str) -> None:
             st.rerun()
 
 
+DESK_ROLES = [("fa-file-signature", "인증 평가사", "담당 지점 매물의 판정서 검토 · 서명", "text-signal"),
+              ("fa-user-shield", "품질감사", "위험 판정 2차 확인 · 감사 로그", "text-grape"),
+              ("fa-headset", "고객상담", "AI 챗에서 넘어온 상담 연결", "text-cobalt"),
+              ("fa-gauge-high", "플랫폼 운영", "실행 추적 · Gateway · A2A · 비용", "text-go")]
+DESK_GUARDS = [("fa-key", "OAuth 2.1 + PKCE"), ("fa-lock", "5회 실패 시 5분 잠금"), ("fa-user-check", "민감 메뉴 재인증(10분)"),
+               ("fa-clipboard-list", "로그인 감사 기록")]
+
+
+@st.cache_data(ttl=30, show_spinner=False)
+def desk_status() -> list[tuple[str, bool]]:
+    """사내 시스템 상태 — 각 서버의 /health 를 짧게 확인한다(30초 캐시)."""
+    import httpx
+
+    from cp_client import API, AS_URL, CAPITAL_URL, INSURANCE_URL
+
+    def up(url: str) -> bool:
+        try:
+            return httpx.get(f"{url}/health", timeout=1.5).status_code == 200
+        except httpx.HTTPError:
+            return False
+    return [("판정 API", up(API)), ("인가 서버", up(AS_URL)), ("제휴 A2A", up(CAPITAL_URL) and up(INSURANCE_URL))]
+
+
 def desk_login() -> None:
-    """임직원 전용 출입 화면(?entry=desk). 상용에서는 별도 도메인·사내 SSO·2단계 인증·사내망 제한이 붙는 자리다(docs/06 상용 전환)."""
-    with st.container(key="landing"):
-        with st.container(key="hero"):
-            show(f"<div class='mb-10 flex items-center justify-between gap-4'>{brand(36, True, '카픽모빌리티 · 임직원 전용')}"
-                 f"<span class='cp-pill bg-white/10 text-white ring-1 ring-inset ring-white/20'>{icon('fa-building-shield')} 사내 시스템</span></div>")
-            with st.container(key="deskwrap"), st.container(key="loginpanel"):
-                show(f"<div class='flex items-start justify-between gap-3'><div><div class='cp-eyebrow'>{icon('fa-id-badge')}STAFF ONLY</div>"
-                     "<div class='mt-1 font-display text-[1.35rem] font-bold text-ink'>임직원 출입</div>"
-                     "<div class='mt-1 text-[.8rem] text-sub'>평가사 · 품질감사 · 상담 · 운영 · 고객 계정은 쓸 수 없어요</div></div>"
-                     f"<span class='cp-ico h-11 w-11 bg-signal-soft text-signal-deep'>{icon('fa-id-badge')}</span></div>")
+    """임직원 전용 출입 화면(?entry=desk) — 사내 포털형 좌우 분할. 왼쪽은 업무 안내·시스템 상태, 오른쪽은 로그인.
+    상용에서는 별도 도메인·사내 SSO·2단계 인증·사내망 제한이 붙는 자리다(docs/06 상용 전환)."""
+    with st.container(key="desk"):
+        side, main = st.columns([1.1, 1], gap=None)
+        with side, st.container(key="deskside"):
+            show(f"<div class='flex items-center justify-between gap-4'>{brand(34, True, '카픽모빌리티 · 사내 시스템')}"
+                 f"<span class='cp-pill bg-white/10 text-white ring-1 ring-inset ring-white/20'>{icon('fa-building-shield')} STAFF WORKSPACE</span></div>")
+            show("<div class='py-10'>"
+                 f"<div class='cp-eyebrow text-signal'>{icon('fa-warehouse')}CARPICK INSPECTION DESK</div>"
+                 "<div class='mt-4 font-display text-[2.1rem] font-bold leading-[1.2] tracking-tight text-white xl:text-[2.7rem]'>판정서의 마지막 서명은<br>"
+                 "<span class='text-signal'>사람</span>이 합니다.</div>"
+                 "<p class='mt-4 max-w-lg text-[.95rem] leading-[1.85] text-white/65'>AI 에이전트가 대조한 근거를 평가사가 검토·서명하고, 위험 판정은 품질감사가 한 번 더 확인합니다. "
+                 "역할마다 보이는 메뉴와 권한이 다르며, 다른 지점·다른 역할의 업무는 열리지 않습니다.</p>"
+                 "<div class='mt-8 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-2'>"
+                 + "".join(f"<div class='desk-role'><span class='desk-role-ico {tc}'>{icon(ic)}</span><div class='min-w-0'>"
+                           f"<div class='text-[.92rem] font-bold text-white'>{esc(t)}</div><div class='mt-0.5 text-[.76rem] leading-snug text-white/55'>{esc(d)}</div></div></div>"
+                           for ic, t, d, tc in DESK_ROLES)
+                 + "</div></div>")
+            status = desk_status()
+            ok = all(v for _, v in status)
+            dots = "".join(f"<span class='inline-flex items-center gap-1.5'><i class='desk-dot {'on' if v else 'off'}'></i>{esc(n)}</span>" for n, v in status)
+            show("<div class='border-0 border-t border-solid border-white/10 pt-5'>"
+                 "<div class='flex flex-wrap items-center gap-x-5 gap-y-2 text-[.78rem] font-semibold text-white/70'>"
+                 f"<span class='text-[.7rem] font-bold uppercase tracking-[.18em] {'text-go' if ok else 'text-caution'}'>{'All systems normal' if ok else 'Degraded'}</span>{dots}</div>"
+                 "<div class='mt-4 flex flex-wrap gap-2'>"
+                 + "".join(f"<span class='cp-pill bg-white/5 text-white/70 ring-1 ring-inset ring-white/10'>{icon(ic)} {esc(t)}</span>" for ic, t in DESK_GUARDS)
+                 + "</div></div>")
+        with main, st.container(key="deskmain"):
+            if st.button("고객 사이트로", key="to_app", type="tertiary", icon=":material/arrow_back:"):
+                st.query_params.clear()
+                st.rerun()
+            with st.container(key="deskform"):
+                show(f"<div class='mb-6 sm:hidden'>{brand(30, False, '카픽모빌리티 · 사내 시스템')}</div>"
+                     f"<span class='cp-ico h-12 w-12 bg-ink text-signal'>{icon('fa-id-badge')}</span>"
+                     "<div class='mt-5 font-display text-[1.7rem] font-bold tracking-tight text-ink'>임직원 로그인</div>"
+                     "<div class='mt-1.5 text-[.88rem] text-sub'>카픽모빌리티 사내 계정으로 로그인하세요. 고객 계정은 이 입구에서 쓸 수 없어요.</div>"
+                     "<div class='desk-sso mt-6' aria-disabled='true'><span class='flex items-center gap-2.5'>"
+                     f"{icon('fa-building', 'text-sub')}<b class='text-[.9rem] text-ink'>사내 SSO로 로그인</b></span>{pill('상용 전환 시 제공', 'outline')}</div>"
+                     "<div class='desk-or'><span>또는 사내 계정</span></div>")
                 if ss.flash:
                     st.info(ss.flash)
                     ss.flash = None
                 login_form("desk")
+                show("<div class='mt-1 flex items-start gap-2 text-[.76rem] leading-relaxed text-sub'>"
+                     f"{icon('fa-circle-question', 'mt-0.5 text-muted')}<span>비밀번호 분실 · 계정 잠금 해제는 <b class='text-ink'>IT 헬프데스크(내선 1500)</b>로 문의하세요. "
+                     "5회 연속 실패하면 5분간 잠깁니다.</span></div>")
                 if DEMO:
                     demo_accounts("desk")
-                show("<div class='mt-1 flex gap-2 text-[.72rem] leading-relaxed text-muted'><i class='fa-solid fa-circle-info mt-0.5'></i>"
-                     "<span>로그인 5회 연속 실패 시 5분 잠금 · 감사 로그·운영 관리는 비밀번호를 다시 입력해야 10분간 열려요 · 상용 전환 시 사내 SSO(OIDC)·2단계 인증·사내망 접속 제한을 더해요.</span></div>")
-                if st.button("고객 화면으로 돌아가기", key="to_app", icon=":material/arrow_back:", width="stretch"):
-                    st.query_params.clear()
-                    st.rerun()
+                show("<div class='mt-6 border-0 border-t border-solid border-line pt-4 text-[.72rem] leading-relaxed text-muted'>"
+                     f"{icon('fa-triangle-exclamation', 'mr-1')}인가된 임직원만 접근할 수 있는 사내 시스템입니다. 모든 접속과 권한 상승은 감사 로그에 기록됩니다.<br>"
+                     "© 2027 카픽모빌리티 · 회사·인물·차량·이력은 교육용 가상 데이터입니다.</div>")
 
 
 def sections(items: list[dict]) -> str:

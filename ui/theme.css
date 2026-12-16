@@ -313,5 +313,36 @@ code{white-space:nowrap!important;font-family:"JetBrains Mono",Consolas,monospac
 .cp-top:focus-visible { outline: 3px solid #FFC72C; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .cp-top, .cp-top * { animation: none !important; transition: none !important; } }
 @media (max-width: 900px) { .cp-top { margin-left: auto; } }
-/* 임직원 출입 화면 — 로그인 카드를 가운데 고정 폭으로 */
-.st-key-deskwrap{max-width:560px;width:100%;margin:0 auto}
+/* ---------------------------------------------------------------- 임직원 출입(?entry=desk) — 사내 포털형 좌우 분할 */
+.st-key-desk{gap:0!important;min-height:100vh}
+.st-key-desk>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]{gap:0!important;min-height:100vh;align-items:stretch}
+.st-key-desk>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child{position:relative;isolation:isolate;overflow:hidden;background:var(--asphalt);padding:36px clamp(24px,4.5vw,72px)!important}
+.st-key-desk>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child::before{content:"";position:absolute;inset:0;z-index:-2;
+  background-image:url("https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=1600&q=70");background-size:cover;background-position:center}
+.st-key-desk>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child::after{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(160deg,rgba(10,15,24,.93) 0%,rgba(10,15,24,.8) 55%,rgba(10,15,24,.95) 100%),radial-gradient(700px 360px at 0 0,rgba(255,199,44,.14),transparent 70%)}
+.st-key-desk>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:last-child{background:var(--paper);padding:24px clamp(20px,4vw,64px)!important}
+.st-key-deskside{min-height:calc(100vh - 72px);justify-content:space-between}
+.st-key-deskmain{min-height:calc(100vh - 48px)}
+.st-key-deskmain .st-key-to_app{align-self:flex-end}
+.st-key-deskform{width:100%;max-width:440px;margin:auto;padding:8px 0 24px!important}
+.st-key-deskform [data-testid="stForm"]{border:0;padding:0}
+.st-key-deskform [data-testid="stFormSubmitButton"] button{min-height:48px;background:var(--ink)!important;border-color:var(--ink)!important;box-shadow:0 14px 30px -16px rgba(11,18,32,.8)}
+.st-key-deskform [data-testid="stFormSubmitButton"] button p{color:var(--signal)!important}
+.st-key-deskform [data-testid="stFormSubmitButton"] button:hover{background:var(--asphalt3)!important;border-color:var(--asphalt3)!important}
+.st-key-deskform [data-testid="stTextInput"] [data-baseweb="input"]{min-height:46px}
+.desk-role{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:border-color .2s,background .2s}
+.desk-role:hover{border-color:rgba(255,199,44,.45);background:rgba(255,255,255,.07)}
+.desk-role-ico{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.07);font-size:.95rem}
+.desk-dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.desk-dot.on{background:var(--go);box-shadow:0 0 0 3px rgba(18,183,106,.22)}
+.desk-dot.off{background:var(--caution);box-shadow:0 0 0 3px rgba(247,144,9,.22)}
+.desk-sso{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;border:1px dashed var(--line);background:#fff;cursor:not-allowed;opacity:.85}
+.desk-or{display:flex;align-items:center;gap:12px;margin:18px 0 4px;color:var(--muted);font-size:.74rem;font-weight:700}
+.desk-or::before,.desk-or::after{content:"";flex:1;height:1px;background:var(--line)}
+@media (max-width:640px){
+  .st-key-desk>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child{order:2;padding:32px 20px!important}
+  .st-key-desk>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:last-child{order:1;padding:14px 18px 8px!important}
+  .st-key-deskside,.st-key-deskmain{min-height:0}
+}
