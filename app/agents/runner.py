@@ -33,6 +33,45 @@ from .store import make_store
 STORE = make_store()
 
 
+def _wipe_checkpoints() -> None:
+    """LangGraph 체크포인트를 비운다 — 설정된 쪽(Postgres/SQLite)만 지우고, 마이그레이션 표는 남긴다."""
+    if settings.database_url:
+        try:
+            import psycopg
+            with psycopg.connect(settings.database_url, connect_timeout=5, autocommit=True) as conn:
+                for tbl in ("checkpoint_writes", "checkpoint_blobs", "checkpoints"):
+                    try:
+                        conn.execute(f"DELETE FROM {tbl}")
+                    except Exception:
+                        pass  # 아직 만들어지지 않은 표
+        except Exception:
+            pass  # 부팅 때 SQLite 로 넘어간 경우
+    elif CHECKPOINT_DB.exists():
+        conn = sqlite3.connect(CHECKPOINT_DB)
+        try:
+            tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name != 'sqlite_sequence'").fetchall()]
+            for tbl in tables:
+                conn.execute(f"DELETE FROM {tbl}")
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def reset_state() -> dict:
+    """데모 상태 초기화 — 실행 원장·체크포인트·모의 결제 장부를 비우고 주입된 장애를 해제한다."""
+    from ..mcp import servers
+    rows = STORE.reset()
+    _wipe_checkpoints()
+    for name in ("published", "holds", "payments", "contracts", "refunds"):
+        f = settings.state_dir / f"{name}.jsonl"
+        if f.exists():
+            f.unlink()
+    servers.FAULTS["mode"] = "none"
+    servers.PRICE_OVERRIDE.clear()
+    return {"ledger_rows": rows}
+
+
+
 CHECKPOINT_DB = settings.state_dir / "checkpoints.sqlite"
 
 

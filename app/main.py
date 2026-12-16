@@ -536,6 +536,25 @@ def ops_reset(c: Caller = Depends(require("ops:admin"))):
     return {pid: b.state() for pid, b in BREAKERS.items()}
 
 
+@app.post("/ops/demo/reset")
+def ops_demo_reset(c: Caller = Depends(require("ops:admin"))):
+    """데모 상태 초기화(시연용) — 원장·체크포인트·모의 결제를 비우고 장애 주입을 해제한 뒤 밤사이 요청을 다시 처리한다."""
+    from .a2a.client import BREAKERS
+    from .a2a.partners import ADMIN_KEY, APPS
+    from .agents import runner
+    cleared = runner.reset_state()
+    for b in BREAKERS.values():
+        b.reset()
+    for pid in APPS:
+        try:
+            http, base = _partner_http(pid)
+            http.post(f"{base}/admin/faults", json={"mode": "none"}, headers={"X-Admin-Key": ADMIN_KEY})
+        except Exception:
+            pass  # 제휴사 서버가 안 떠 있으면 장애 해제는 건너뜀
+    results = run_jobs_as_service()
+    return {"cleared": cleared, "jobs": results}
+
+
 @app.get("/ops/commerce")
 def ops_commerce(c: Caller = Depends(require("ops:read"))):
     from .agents.runner import STORE

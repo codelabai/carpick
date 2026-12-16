@@ -177,6 +177,15 @@ class Store:
         r = self._all("SELECT run_id FROM jobs WHERE job_key=?", (key,))
         return r[0]["run_id"] if r else None
 
+    def reset(self) -> int:
+        """실행 원장을 비운다(데모 초기화) — 지운 행 수를 돌려준다."""
+        total = 0
+        with self.lock:
+            for tbl in ("runs", "reports", "deals", "sharing", "tickets", "feedback", "jobs"):
+                total += self.conn.execute(f"DELETE FROM {tbl}").rowcount or 0
+            self.conn.commit()
+        return total
+
     def mark_job(self, key: str, run_id: str) -> None:
         self._exec("INSERT OR REPLACE INTO jobs VALUES(?,?,?)", (key, run_id, time.time()))
 

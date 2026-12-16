@@ -313,6 +313,21 @@ def page_dashboard(page: str) -> None:
         n = len(r.json().get("results", [])) if r.status_code == 200 else -1
         ss.flash = (f"새로 처리 {n}건" if n > 0 else "오늘 접수 요청은 이미 모두 처리했습니다(멱등)") if n >= 0 else f"실패 {r.status_code}"
         st.rerun()
+    with st.expander("데모 상태 초기화", icon=":material/delete_forever:"):
+        show("<div class='text-sub text-[.8rem] mb-2'>시연용 초기화 — 지금까지 쌓인 <b>모든 판정·판정서·가계약·상담 티켓·피드백</b>을 지우고, "
+             "주입된 장애를 해제한 뒤 밤사이 요청을 다시 처리합니다. 방문자가 진행 중인 판정도 사라집니다.</div>")
+        ack = st.checkbox("모든 판정 데이터를 지우는 것을 확인했습니다", key=f"reset_ack_{ss.get('reset_n', 0)}")
+        if st.button("지금 초기화", icon=":material/delete_forever:", disabled=not ack):
+            r = api("POST", "/ops/demo/reset")
+            if not need_stepup(r):
+                if r.status_code == 200:
+                    n = len(r.json().get("jobs", []))
+                    ss.flash = f"초기화하고 밤사이 요청 {n}건을 다시 처리했습니다"
+                    ss["reset_n"] = ss.get("reset_n", 0) + 1  # 새 키의 체크박스 — 확인 표시를 다시 요구
+                else:
+                    ss.flash = f"초기화 실패 {r.status_code}"
+                st.rerun()
+    stepup_box()
     a, b = st.columns([0.62, 0.38], gap="medium")
     with a, st.container(key="panel_recent"):
         show(f"<div class='mb-2 flex items-center gap-2 text-[.95rem] font-extrabold text-ink'>{icon('fa-clock-rotate-left')}최근 판정</div>"
@@ -367,7 +382,7 @@ def need_stepup(r) -> bool:
 def stepup_box() -> None:
     if ss.get("need_stepup"):
         show(f"<div class='rounded-xl bg-stop-soft px-3 py-2 text-[.8rem] text-stop-dark'>{pill('403 insufficient_scope', 'red')} "
-             "장애 주입·전환은 로그인 때 받지 않은 ops:admin 권한이 필요합니다</div>")
+             "장애 주입·데모 초기화 같은 운영 동작은 로그인 때 받지 않은 ops:admin 권한이 필요합니다</div>")
         stepup_form("ops:admin", "ops")
 
 

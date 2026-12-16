@@ -7,10 +7,10 @@
 - 실행: `run.bat` 또는 `streamlit run ui/app.py --server.port 8501` — 인가 서버(:8051)·API(:8050)·제휴사 A2A(:8052 누리캐피탈 · :8053 다온손해보험)는 화면이 자동으로 띄운다(boot_api, `app/` 코드 해시가 다르면 그 포트의 서버를 **죽이고** 재기동).
 - **같은 PC 에서 형제 프로젝트(trippick 등)가 8050~8053·8501 을 쓰고 있으면** 포트를 바꿔 띄울 것 — 그대로 띄우면 boot_api 가 남의 서버를 종료한다:
   `API_URL=http://127.0.0.1:8150 AS_URL=http://127.0.0.1:8151 CAPITAL_URL=http://127.0.0.1:8152 INSURANCE_URL=http://127.0.0.1:8153 streamlit run ui/app.py --server.port 8601`
-- 테스트: `PYTHONUTF8=1 .venv/Scripts/python -m pytest tests/ -q` (92개, 약 55초). conftest 가 시험마다 실행 원장·체크포인트를 비운다 — 한 고객은 같은 매물에 활성 판정을 하나만 가질 수 있어서(중복 시 409), 앞 시험의 진행 중 판정이 뒤 시험을 막지 않게 하려는 격리다.
+- 테스트: `PYTHONUTF8=1 .venv/Scripts/python -m pytest tests/ -q` (93개, 약 55초). conftest 가 시험마다 실행 원장·체크포인트를 비운다 — 한 고객은 같은 매물에 활성 판정을 하나만 가질 수 있어서(중복 시 409), 앞 시험의 진행 중 판정이 뒤 시험을 막지 않게 하려는 격리다.
 - 린트: `.venv/Scripts/python -m pyflakes ui/ app/ eval/ tests/`
 - 평가: `PYTHONUTF8=1 .venv/Scripts/python -m eval.run_eval` — 시간 수치만 바뀌었으면 커밋하지 말 것.
-- 상태 초기화: 서버 끄고 `data/state/<날짜>` 삭제(git 무시 폴더).
+- 상태 초기화: 로컬은 서버 끄고 `data/state/<날짜>` 삭제(git 무시 폴더). 라이브(Neon)는 운영 대시보드 '데모 상태 초기화' 버튼 또는 `POST /ops/demo/reset`(ops:admin step-up 필요) — 원장·체크포인트·모의 결제를 지우고 밤사이 요청을 다시 처리한다.
 
 ## 계정 (비밀번호 전부 demo1234)
 
