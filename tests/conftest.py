@@ -58,11 +58,32 @@ def wiring():
     shutil.rmtree(_STATE, ignore_errors=True)
 
 
+def reset_runs() -> None:
+    """실행 원장(판정·판정서·가계약·제공 내역·티켓·피드백·작업)과 LangGraph 체크포인트를 비운다.
+    한 고객은 같은 매물에 활성 판정을 하나만 가질 수 있으므로, 앞 시험의 진행 중 판정이 뒤 시험의 요청을 막지 않게 시험마다 비운다."""
+    import sqlite3
+
+    from app.agents import runner
+    store, conn = runner.STORE, sqlite3.connect(runner.CHECKPOINT_DB)
+    try:
+        with store.lock:
+            for tbl in ("runs", "reports", "deals", "sharing", "tickets", "feedback", "jobs"):
+                store.conn.execute(f"DELETE FROM {tbl}")
+            store.conn.commit()
+        tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name != 'sqlite_sequence'").fetchall()]
+        for tbl in tables:
+            conn.execute(f"DELETE FROM {tbl}")
+        conn.commit()
+    finally:
+        conn.close()
+
+
 @pytest.fixture(autouse=True)
 def clean():
     from app.gateway.gateway import gateway
     gateway()._counts.clear()
     reset_partners()
+    reset_runs()
     yield
     reset_partners()
 

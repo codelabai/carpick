@@ -194,6 +194,9 @@ def buy_box(vid: str, x: dict, r: dict | None) -> None:
     if not x["inspection"]:
         st.info("이 매물은 성능·상태점검기록부가 아직 등록되지 않아 판정할 수 없습니다.", icon=":material/info:")
         return
+    if r and r.get("active"):
+        st.info("이 매물은 이미 진행 중이거나 유효한 판정이 있습니다. 판정서 유효기간(7일)이 지나면 다시 받을 수 있습니다.", icon=":material/info:")
+        return
     show(f"<div class='mt-1 border-t border-cloud pt-4'><div class='flex items-center gap-2 text-[1.05rem] font-extrabold text-ink'>"
          f"<span class='cp-ico h-8 w-8 rounded-lg bg-ink text-sm text-signal'>{icon('fa-gauge-high')}</span>카픽 구매 판정 받기</div>"
          f"<div class='mt-1 text-[.78rem] text-sub'>무료 · 약 1분 + 평가사 서명. AI 에이전트들이 기록을 대조해 판정서를 쓰고, 담당 인증 평가사가 서명한 뒤 도착합니다. "

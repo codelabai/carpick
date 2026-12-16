@@ -107,6 +107,22 @@ def _drive(inp, run_id: str, progress=None) -> None:
                     progress(name)
 
 
+def is_active(row: dict) -> bool:
+    """아직 끝나지 않은 판정인가 — 진단 중·서명 대기·품질감사 대기이거나, 발행됐지만 유효기간(7일)이 남았거나.
+    유효기간이 지났거나 고객 결정·반려·실패로 끝난 판정은 다시 받을 수 있다."""
+    if row["status"] in ("running", "pending_appraiser", "pending_audit"):
+        return True
+    if row["status"] == "published":
+        rep = STORE.report_for(row["run_id"])
+        return bool(rep) and (dt.datetime.now() - dt.datetime.fromisoformat(rep["published_at"])).days < settings.report_valid_days
+    return False
+
+
+def active_run(customer_id: str, vid: str) -> dict | None:
+    """같은 고객이 같은 매물에 대해 가진, 아직 끝나지 않은 판정."""
+    return next((r for r in STORE.list(customer_id=customer_id) if r["vid"] == vid and is_active(r)), None)
+
+
 def start(customer_id: str, vid: str, requester: Principal, subject_token: str, consents: list[str] | None = None,
           mode: str = "on_demand", progress=None) -> dict:
     if customer_id not in customers():
@@ -116,6 +132,9 @@ def start(customer_id: str, vid: str, requester: Principal, subject_token: str, 
         raise RunError(404, "없는 매물")
     if not v["inspection"]:
         raise RunError(409, "성능·상태점검기록부가 등록되지 않아 판정할 수 없습니다 — 기록부 등록 후 다시 요청하세요(판정 기준 제7조)")
+    if active_run(customer_id, vid):
+        raise RunError(409, "이 매물은 이미 진행 중이거나 유효한 판정이 있습니다 — '내 판정서'에서 확인하세요. "
+                            "판정서 유효기간(7일)이 지나면 다시 받을 수 있습니다")
     if not (requester.role in ("service", "ops") or (requester.role == "customer" and requester.customer_id == customer_id)):
         raise RunError(403, "본인 판정만 요청할 수 있습니다")
     consents = sorted(set(consents or []) & {"loan", "insurance"})
@@ -210,7 +229,8 @@ def visible_runs(p: Principal, status: str | None = None) -> list[dict]:
 def process_requests(requester: Principal, subject_token: str) -> list[dict]:
     """밤사이 접수된 판정 요청 처리(작업자). 같은 요청은 한 번만(job_key), 최대 3개 동시."""
     from ..domain import data
-    todo = [r for r in data()["requests"] if not STORE.job_done(f"{settings.today}:{r['customer_id']}:{r['vid']}")]
+    todo = [r for r in data()["requests"]
+            if not STORE.job_done(f"{settings.today}:{r['customer_id']}:{r['vid']}") and not active_run(r["customer_id"], r["vid"])]
     out = []
     with concurrent.futures.ThreadPoolExecutor(3) as ex:
         futs = {ex.submit(start, r["customer_id"], r["vid"], requester, subject_token, r["consents"], "request"): r for r in todo}

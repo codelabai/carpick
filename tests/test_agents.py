@@ -146,3 +146,39 @@ def test_tokens_never_stored_in_checkpoint(who):
     raw = sqlite3.connect(runner.CHECKPOINT_DB).execute("select checkpoint from checkpoints").fetchall()
     blob = b"".join(r[0] for r in raw if r[0])
     assert b"eyJ" not in blob and v["run_id"] not in vf.AGENT_TOKENS
+
+
+def test_duplicate_active_verdict_is_rejected(who):
+    v = start(who, "C101", "CP-1012", ["loan"])
+    with pytest.raises(runner.RunError) as e:
+        start(who, "C101", "CP-1012", [])
+    assert e.value.status == 409 and "이미 진행 중이거나 유효한 판정" in e.value.desc
+    assert start(who, "C102", "CP-1012", [])["vid"] == "CP-1012"                     # 다른 고객의 판정은 별개
+    with pytest.raises(runner.RunError):
+        start(who, "C101", "CP-1012", [])
+    v = decide(who, v["run_id"], "kim.appr")                                        # 서명 → 품질감사 → 발행해도 유효기간 안은 같은 규칙
+    with pytest.raises(runner.RunError):
+        start(who, "C101", "CP-1012", [])
+    v = decide(who, v["run_id"], "park.qa")
+    assert v["status"] == "published"
+    with pytest.raises(runner.RunError):
+        start(who, "C101", "CP-1012", [])
+
+
+def test_rerequest_after_terminal_state(who):
+    v = start(who, "C102", "CP-1019", [])
+    v = decide(who, v["run_id"], "hong.appr", "reject", comment="다시")
+    assert v["status"] == "rejected"
+    again = start(who, "C102", "CP-1019", [])                                       # 반려된 판정은 다시 받을 수 있다
+    assert again["status"] == "pending_appraiser" and again["run_id"] != v["run_id"]
+
+
+def test_batch_skips_active_verdict(who):
+    from app.agents.runner import process_requests
+    start(who, "C101", "CP-1012", ["loan"])                                         # 밤사이 요청(CP-1012)과 같은 매물이 이미 진행 중
+    p, t = who("svc")
+    out = process_requests(p, t)
+    assert not any(r["vid"] == "CP-1012" for r in out)                              # 중복 처리하지 않고 나머지 요청만 처리
+    assert {(r["customer_id"], r["vid"]) for r in out} == {("C102", "CP-1013"), ("C103", "CP-1007")}
+    out2 = process_requests(p, t)
+    assert all("error" not in r for r in out2)                                      # 같은 날 다시 돌려도 멱등
